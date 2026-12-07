@@ -1,0 +1,28 @@
+% Compile with XeLaTeX from the report/ directory: xelatex main.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\graphicspath{{../figures/}}
+
+\title{TODO: Tiêu đề báo cáo}
+\author{TODO: Tác giả}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_task1_eda}
+\input{sections/03_task2_survey}
+\input{sections/04_task2_method}
+\input{sections/05_task2_experiments}
+\input{sections/06_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

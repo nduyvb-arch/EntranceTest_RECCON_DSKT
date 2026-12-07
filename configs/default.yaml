@@ -1,0 +1,6 @@
+# TODO: Replace placeholders after selecting the experimental setup.
+seed: TODO
+model_name: TODO
+learning_rate: TODO
+batch_size: TODO
+epochs: TODO
