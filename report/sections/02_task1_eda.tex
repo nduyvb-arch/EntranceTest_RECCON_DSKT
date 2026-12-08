@@ -1,2 +1,106 @@
-\section{Task 1: Khám phá dữ liệu}
-% TODO: Mô tả cấu trúc, nhãn, thống kê, trực quan hóa; nêu mục đích và nhận xét cho từng bước EDA.
+\section{Task 1: Khám phá dữ liệu (EDA)}
+
+\subsection{Mục tiêu}
+EDA nhằm tìm hiểu cách dữ liệu RECCON được tổ chức, đặc điểm của các nhãn cảm xúc và chú giải nguyên nhân, cũng như những yếu tố cần lưu ý khi thiết kế và đánh giá mô hình ở Task 2. Phân tích hiện tại tập trung vào DailyDialog. IEMOCAP sẽ được khảo sát bổ sung để mô tả tập dữ liệu thứ hai và nhận diện những điểm giống, khác có ý nghĩa đối với thực nghiệm.
+
+\subsection{Dữ liệu và quy trình thực hiện}
+
+\paragraph{Phạm vi dữ liệu.}
+RECCON cung cấp chú giải nguyên nhân cảm xúc trên hội thoại từ DailyDialog và IEMOCAP. EDA đã thực hiện đến thời điểm viết báo cáo sử dụng ba tệp DailyDialog \texttt{dailydialog\_train.json}, \texttt{dailydialog\_valid.json} và \texttt{dailydialog\_test.json}. Vì vậy, các thống kê và nhận xét định lượng trong mục kết quả hiện tại chỉ mô tả DailyDialog, không đại diện cho IEMOCAP.
+
+Các tệp RECCON hiện có trong thư mục dữ liệu gồm \texttt{iemocap\_test.json}. Phần khảo sát IEMOCAP sẽ được thực hiện trên tệp này và được ghi rõ là phân hoạch test. Do chưa có các phân hoạch train/valid của IEMOCAP trong bộ tệp đang sử dụng, báo cáo sẽ không suy rộng kết quả của phân hoạch test thành thống kê toàn bộ IEMOCAP, cũng không so sánh các phân hoạch không tương ứng. Nếu có thêm các tệp phân hoạch, phạm vi và bảng thống kê sẽ được cập nhật tương ứng.
+
+\paragraph{Cấu trúc dữ liệu.}
+Mỗi hội thoại có mã định danh và gồm các lượt thoại. Tùy theo chú giải, một lượt có thể chứa thông tin người nói, nội dung phát ngôn, nhãn cảm xúc, lượt bằng chứng nguyên nhân, đoạn nguyên nhân và loại nguyên nhân. Các trường và giá trị thiếu được kiểm tra riêng trên từng tập trước khi tính thống kê; bảng~\ref{tab:fields} tóm tắt những trường được dùng trong phân tích.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các trường thông tin chính được khảo sát trong dữ liệu RECCON.}
+    \label{tab:fields}
+    \begin{tabular}{ll}
+        \toprule
+        Trường & Ý nghĩa \\
+        \midrule
+        \texttt{turn} & Thứ tự lượt thoại trong hội thoại \\
+        \texttt{speaker} & Người nói \\
+        \texttt{utterance} & Nội dung phát ngôn \\
+        \texttt{emotion} & Nhãn cảm xúc của phát ngôn \\
+        \texttt{expanded emotion cause evidence} & Chỉ số lượt chứa bằng chứng nguyên nhân \\
+        \texttt{expanded emotion cause span} & Đoạn văn bản được chú giải là nguyên nhân \\
+        \texttt{type} & Loại nguyên nhân theo chú giải \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Quy trình.}
+Các tệp JSON được nạp và làm phẳng thành bảng lượt thoại để tính số hội thoại, số lượt, độ dài hội thoại và phân bố nhãn. Những trường dạng danh sách hoặc không có giá trị được giữ đúng cấu trúc khi phân tích bằng chứng nguyên nhân. Các bước làm sạch và chuẩn hóa nhãn, nếu áp dụng, cần được báo cáo kèm số lượng mẫu bị ảnh hưởng và quy tắc ánh xạ; không gộp hoặc sửa nhãn chỉ dựa trên suy đoán.
+
+\subsection{Kết quả EDA trên DailyDialog}
+
+\subsubsection{Quy mô dữ liệu}
+Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo các phân hoạch DailyDialog đã khảo sát.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Quy mô các phân hoạch DailyDialog.}
+    \label{tab:size}
+    \begin{tabular}{lrr}
+        \toprule
+        Phân hoạch & Số hội thoại & Số lượt thoại \\
+        \midrule
+        Train & 834 & 8\,206 \\
+        Valid & 47 & 493 \\
+        Test & 225 & 2\,405 \\
+        \midrule
+        Tổng & 1\,106 & 11\,104 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Các số liệu này cho thấy quy mô valid nhỏ hơn train và test. Do đó, kết quả trên valid có thể nhạy hơn với những mẫu riêng lẻ; cần diễn giải cùng kích thước tập và không chỉ dựa vào một chỉ số tổng hợp.
+
+\subsubsection{Phân bố nhãn cảm xúc}
+Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân hoạch DailyDialog. Tỉ lệ được tính trên số lượt có nhãn hợp lệ; cần ghi rõ cách xử lý các nhãn không chuẩn trước khi điền số liệu.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phân bố nhãn cảm xúc theo phân hoạch DailyDialog (\%).}
+    \label{tab:emotion_split}
+    \begin{tabular}{lrrrrrrr}
+        \toprule
+        Phân hoạch & neutral & happiness & surprise & anger & sadness & disgust & fear \\
+        \midrule
+        Train & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
+        Valid & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
+        Test  & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Khi hoàn thiện bảng, nhận xét cần nêu nhãn phổ biến/hiếm, mức độ mất cân bằng và chênh lệch giữa các phân hoạch dựa trên số liệu đã tính. Không nên kết luận về nhiễu nhãn chỉ từ tần suất thấp; các nhãn bất thường cần được kiểm tra đối chiếu với dữ liệu gốc.
+
+\subsubsection{Đặc điểm hội thoại và chú giải nguyên nhân}
+Để liên hệ EDA với tác vụ RECCON, phân tích tiếp theo cần báo cáo độ dài hội thoại (số lượt), độ dài phát ngôn, số bằng chứng theo phát ngôn cảm xúc, khoảng cách theo lượt giữa bằng chứng và phát ngôn đích, cũng như độ dài đoạn nguyên nhân. Phân bố \texttt{type} được tính trên các chú giải có giá trị và có thể có nhiều loại cho cùng một ví dụ; vì vậy, cần nêu rõ đơn vị đếm và mẫu số.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các thống kê cần báo cáo cho chú giải nguyên nhân trên DailyDialog.}
+    \label{tab:cause_stats}
+    \begin{tabular}{p{4.1cm}p{9.5cm}}
+        \toprule
+        Đặc điểm & Thống kê cần trình bày \\
+        \midrule
+        Độ dài hội thoại và phát ngôn & Trung bình, trung vị, phân vị cao và giá trị lớn nhất \\
+        Số lượt bằng chứng & Phân bố số lượt bằng chứng cho mỗi phát ngôn đích có chú giải \\
+        Khoảng cách bằng chứng & Phân bố khoảng cách lượt giữa phát ngôn nguyên nhân và phát ngôn đích; quy ước dấu cần được nêu rõ \\
+        Độ dài span nguyên nhân & Trung bình/trung vị số từ và cách tách từ \\
+        Loại nguyên nhân & Số lượng hoặc tỉ lệ theo \texttt{type}, kèm cách xử lý nhiều nhãn \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Khảo sát bổ sung trên IEMOCAP}
+EDA trên IEMOCAP sẽ dùng cùng nhóm câu hỏi và quy tắc tính đã áp dụng cho DailyDialog ở mức phù hợp với cấu trúc dữ liệu: quy mô hội thoại/lượt, phân bố cảm xúc, độ dài hội thoại và đặc điểm chú giải nguyên nhân. Kết quả sẽ được trình bày trong bảng riêng và ghi rõ tệp/phân hoạch được khảo sát. Chỉ sau khi xác nhận hai bộ dữ liệu dùng cùng định nghĩa nhãn, đơn vị đếm và quy tắc xử lý thì mới đưa ra so sánh trực tiếp; nếu không, phần này sẽ mô tả riêng các đặc điểm của IEMOCAP và nêu giới hạn đối chiếu.
+
+\subsection{Đánh giá và phân tích}
+EDA DailyDialog là căn cứ ban đầu để lựa chọn cách chuẩn bị dữ liệu và chỉ số đánh giá cho Task 2, nhưng chưa đủ để kết luận các đặc điểm đó cũng đúng với IEMOCAP. Sau khi hoàn tất khảo sát IEMOCAP, cần tổng hợp riêng các phát hiện của từng tập, chỉ ra đặc điểm chung và khác biệt có bằng chứng, rồi thảo luận tác động đến thực nghiệm. Các quyết định như chuẩn hóa nhãn, cắt độ dài đầu vào hoặc ưu tiên macro-F1 chỉ nên ghi nhận nếu chúng thực sự được áp dụng; cần mô tả rõ quy tắc và lý do.
