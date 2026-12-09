@@ -1,17 +1,14 @@
 \section{Task 1: Khám phá dữ liệu (EDA)}
 
-\subsection{Mục tiêu}
-EDA nhằm tìm hiểu cách dữ liệu RECCON được tổ chức, đặc điểm của các nhãn cảm xúc và chú giải nguyên nhân, cũng như những yếu tố cần lưu ý khi thiết kế và đánh giá mô hình ở Task 2. Phân tích hiện tại tập trung vào DailyDialog. IEMOCAP sẽ được khảo sát bổ sung để mô tả tập dữ liệu thứ hai và nhận diện những điểm giống, khác có ý nghĩa đối với thực nghiệm.
-
 \subsection{Dữ liệu và quy trình thực hiện}
 
 \paragraph{Phạm vi dữ liệu.}
-RECCON cung cấp chú giải nguyên nhân cảm xúc trên hội thoại từ DailyDialog và IEMOCAP. EDA đã thực hiện đến thời điểm viết báo cáo sử dụng ba tệp DailyDialog \texttt{dailydialog\_train.json}, \texttt{dailydialog\_valid.json} và \texttt{dailydialog\_test.json}. Vì vậy, các thống kê và nhận xét định lượng trong mục kết quả hiện tại chỉ mô tả DailyDialog, không đại diện cho IEMOCAP.
+RECCON gồm 2 tập dữ liệu DailyDialog và IEMOCAP. EDA sử dụng ba tệp DailyDialog \texttt{dailydialog\_train.json}, \texttt{dailydialog\_valid.json} và \texttt{dailydialog\_test.json}. 
 
-Các tệp RECCON hiện có trong thư mục dữ liệu gồm \texttt{iemocap\_test.json}. Phần khảo sát IEMOCAP sẽ được thực hiện trên tệp này và được ghi rõ là phân hoạch test. Do chưa có các phân hoạch train/valid của IEMOCAP trong bộ tệp đang sử dụng, báo cáo sẽ không suy rộng kết quả của phân hoạch test thành thống kê toàn bộ IEMOCAP, cũng không so sánh các phân hoạch không tương ứng. Nếu có thêm các tệp phân hoạch, phạm vi và bảng thống kê sẽ được cập nhật tương ứng.
+Các tệp RECCON hiện có trong thư mục dữ liệu gồm \texttt{iemocap\_test.json}. Phần khảo sát IEMOCAP sẽ được thực hiện trên tệp này và được ghi rõ là phân hoạch test.
 
 \paragraph{Cấu trúc dữ liệu.}
-Mỗi hội thoại có mã định danh và gồm các lượt thoại. Tùy theo chú giải, một lượt có thể chứa thông tin người nói, nội dung phát ngôn, nhãn cảm xúc, lượt bằng chứng nguyên nhân, đoạn nguyên nhân và loại nguyên nhân. Các trường và giá trị thiếu được kiểm tra riêng trên từng tập trước khi tính thống kê; bảng~\ref{tab:fields} tóm tắt những trường được dùng trong phân tích.
+Mỗi đoạn hội thoại hội thoại có mã định danh và gồm các lượt thoại. Một lượt thoại có thể chứa thông tin người nói, nội dung, nhãn cảm xúc, lượt bằng chứng nguyên nhân, đoạn nguyên nhân và loại nguyên nhân. Các trường và giá trị thiếu được kiểm tra riêng trên từng tập trước khi tính thống kê; bảng~\ref{tab:fields} tóm tắt những trường được dùng trong phân tích.
 
 \begin{table}[htbp]
     \centering
@@ -33,12 +30,51 @@ Mỗi hội thoại có mã định danh và gồm các lượt thoại. Tùy th
 \end{table}
 
 \paragraph{Quy trình.}
-Các tệp JSON được nạp và làm phẳng thành bảng lượt thoại để tính số hội thoại, số lượt, độ dài hội thoại và phân bố nhãn. Những trường dạng danh sách hoặc không có giá trị được giữ đúng cấu trúc khi phân tích bằng chứng nguyên nhân. Các bước làm sạch và chuẩn hóa nhãn, nếu áp dụng, cần được báo cáo kèm số lượng mẫu bị ảnh hưởng và quy tắc ánh xạ; không gộp hoặc sửa nhãn chỉ dựa trên suy đoán.
+Các tệp JSON được đọc và trải thành bảng lượt thoại (mỗi dòng là một lượt thoại)
+để tính số hội thoại, số lượt, độ dài hội thoại và phân bố nhãn. Các trường dạng
+danh sách (\texttt{expanded emotion cause evidence}, \texttt{expanded emotion
+cause span}, \texttt{type}) được giữ nguyên cấu trúc danh sách khi phân tích bằng
+chứng nguyên nhân; với các lượt thoại không có nguyên nhân (như \texttt{neutral}),
+các trường này được gán danh sách rỗng. Ngoài 7 Bước làm sạch duy nhất được áp dụng là
+chuẩn hóa nhãn cảm xúc lạ, ảnh hưởng đến 15 lượt thoại (khoảng 0,14\% tổng số).
+Quy tắc ánh xạ và số lượng mẫu bị ảnh hưởng được trình bày ở đoạn tiếp theo
+(Bảng~\ref{tab:label_fix}).
+\paragraph{Kiểm tra và chuẩn hóa nhãn cảm xúc.}
+Khi thống kê nhãn trên ba phân hoạch của DailyDialog, ngoài bảy nhãn chính
+(\texttt{neutral}, \texttt{happiness}, \texttt{surprise}, \texttt{anger},
+\texttt{sadness}, \texttt{disgust}, \texttt{fear}), em phát hiện thêm sáu
+nhãn khác là \texttt{happy}, \texttt{happines}, \texttt{excited}, \texttt{sad},
+\texttt{surprised} và \texttt{angry}. Các nhãn này chỉ chiếm 15 lượt thoại
+(khoảng 0,14\% tổng số 11\,104 lượt), phần lớn là từ loại khác hoặc lỗi chính tả của
+nhãn chính. Nếu giữ nguyên, mô hình sẽ coi mỗi nhãn là một lớp riêng chỉ có từ
+một đến năm mẫu. Do đó em gộp các nhãn này về nhãn chính tương ứng theo
+Bảng~\ref{tab:label_fix}. Các nhãn lạ này tập trung ở các tập Train và Test.
 
+\begin{table}[htbp]
+    \centering
+    \caption{Các nhãn cảm xúc ngoài bảy nhãn chính và cách chuẩn hóa.}
+    \label{tab:label_fix}
+    \begin{tabular}{lrl}
+        \toprule
+        Nhãn gốc & Số lượt thoại & Nhãn sau chuẩn hóa \\
+        \midrule
+        \texttt{happy}     & 5 & \texttt{happiness} \\
+        \texttt{happines}  & 1 & \texttt{happiness} \\
+        \texttt{excited}   & 3 & \texttt{happiness} \\
+        \texttt{sad}       & 4 & \texttt{sadness} \\
+        \texttt{surprised} & 1 & \texttt{surprise} \\
+        \texttt{angry}     & 1 & \texttt{anger} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Riêng nhãn \texttt{excited} không phải lỗi chính tả mà là một nhãn khác
+về nghĩa. Ở đây, em gộp nhãn này vào nhãn texttt{excited} vì đây là 1 nhãn mang nghĩa tích cực và có sắc thái vui vẻ . Vì số lượng
+rất nhỏ nên lựa chọn này không làm thay đổi đáng kể các thống kê dưới đây.
 \subsection{Kết quả EDA trên DailyDialog}
 
 \subsubsection{Quy mô dữ liệu}
-Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo các phân hoạch DailyDialog đã khảo sát.
+Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo các phân hoạch Train, Valid, Test của tập DailyDialog đã khảo sát.
 
 \begin{table}[htbp]
     \centering
@@ -57,10 +93,10 @@ Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo c�
     \end{tabular}
 \end{table}
 
-Các số liệu này cho thấy quy mô valid nhỏ hơn train và test. Do đó, kết quả trên valid có thể nhạy hơn với những mẫu riêng lẻ; cần diễn giải cùng kích thước tập và không chỉ dựa vào một chỉ số tổng hợp.
+Tập valid chỉ có 493 lượt thoại, trong đó một số nhãn hiếm chỉ xuất hiện vài lần, nên chỉ cần thay đổi dự đoán của một vài mẫu cũng làm chỉ số của các lớp này thay đổi đáng kể. Vì vậy, các chênh lệch nhỏ trên valid cần được diễn giải thận trọng.
 
 \subsubsection{Phân bố nhãn cảm xúc}
-Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân hoạch DailyDialog. Tỉ lệ được tính trên số lượt có nhãn hợp lệ; cần ghi rõ cách xử lý các nhãn không chuẩn trước khi điền số liệu.
+Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân hoạch DailyDialog. Tỉ lệ được tính trên số lượt có nhãn hợp lệ (sau khi chuẩn hóa).
 
 \begin{table}[htbp]
     \centering
@@ -70,14 +106,32 @@ Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân ho�
         \toprule
         Phân hoạch & neutral & happiness & surprise & anger & sadness & disgust & fear \\
         \midrule
-        Train & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
-        Valid & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
-        Test  & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] & [điền] \\
+        Train & [44.4] & [43.3] & [4.5] & [3.4] & [2.6] & [1.3] & [0.5] \\
+        Valid & [59.4] & [25.8] & [3.7] & [5.3] & [4.7] & [0.4] & [0.8] \\
+        Test  & [54.3] & [28.1] & [4.2] & [6.2] & [4.8] & [1.3] & [1.0] \\
         \bottomrule
     \end{tabular}
 \end{table}
+Bảng trên cho thấy phân bố nhãn mất cân bằng
+mạnh. Hai nhãn \texttt{neutral} và \texttt{happiness} chiếm 86,5\% số lượt thoại,
+năm nhãn còn lại đều dưới 4,5\%, và \texttt{neutral} nhiều gấp khoảng 71 lần
+\texttt{fear} (5\,243 so với 74 lượt). Nếu chỉ xét 5\,861 lượt có cảm xúc, riêng
+\texttt{happiness} chiếm khoảng 74,4\%; các cảm xúc còn lại, đặc biệt
+\texttt{disgust} (140 lượt) và \texttt{fear} (74 lượt), có rất ít mẫu.
 
-Khi hoàn thiện bảng, nhận xét cần nêu nhãn phổ biến/hiếm, mức độ mất cân bằng và chênh lệch giữa các phân hoạch dựa trên số liệu đã tính. Không nên kết luận về nhiễu nhãn chỉ từ tần suất thấp; các nhãn bất thường cần được kiểm tra đối chiếu với dữ liệu gốc.
+Phân bố cũng không đồng đều giữa các phân hoạch (Bảng~\ref{tab:emo_split}).
+\texttt{happiness} chiếm 43,3\% ở train nhưng chỉ 25,8\% ở valid và 28,1\% ở test,
+trong khi \texttt{neutral} tăng từ 44,4\% ở train lên 59,4\% ở valid và 54,3\% ở
+test. Các cảm xúc tiêu cực tăng rõ ở valid và test: \texttt{anger} từ 3,4\% lên
+5,3\% và 6,2\%, \texttt{sadness} từ 2,6\% lên 4,7\% và 4,8\%. Với tập valid chỉ có
+493 lượt, các nhãn hiếm như \texttt{disgust} và \texttt{fear} chỉ có khoảng vài lượt
+(cần đếm chính xác), nên tỉ lệ ở valid kém ổn định.
+
+Vì nhãn cảm xúc là đầu vào của bài toán, các đặc điểm trên chủ yếu ảnh hưởng đến
+Task 2 theo hai hướng: các cảm xúc hiếm có ít ví dụ nguyên nhân để huấn luyện, và
+mô hình được huấn luyện trên phân bố cảm xúc khác với phân bố lúc kiểm tra. Do đó
+kết quả ở Task 2 nên được báo cáo theo từng nhãn cảm xúc kèm số mẫu, bên cạnh điểm
+tổng thể.
 
 \subsubsection{Đặc điểm hội thoại và chú giải nguyên nhân}
 Để liên hệ EDA với tác vụ RECCON, phân tích tiếp theo cần báo cáo độ dài hội thoại (số lượt), độ dài phát ngôn, số bằng chứng theo phát ngôn cảm xúc, khoảng cách theo lượt giữa bằng chứng và phát ngôn đích, cũng như độ dài đoạn nguyên nhân. Phân bố \texttt{type} được tính trên các chú giải có giá trị và có thể có nhiều loại cho cùng một ví dụ; vì vậy, cần nêu rõ đơn vị đếm và mẫu số.
