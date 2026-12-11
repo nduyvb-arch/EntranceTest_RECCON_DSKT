@@ -69,10 +69,10 @@ Bảng~\ref{tab:label_fix}. Các nhãn lạ này tập trung ở các tập Trai
 \end{table}
 
 Riêng nhãn \texttt{excited} không phải lỗi chính tả mà là một nhãn khác
-về nghĩa. Ở đây, em gộp nhãn này vào nhãn texttt{excited} vì đây là 1 nhãn mang nghĩa tích cực và có sắc thái vui vẻ . Vì số lượng
+về nghĩa. Ở đây, em gộp nhãn này vào nhãn \texttt{excited} vì đây là 1 nhãn mang nghĩa tích cực và có sắc thái vui vẻ . Vì số lượng
 rất nhỏ nên lựa chọn này không làm thay đổi đáng kể các thống kê dưới đây.
 \subsection{Kết quả EDA trên DailyDialog}
-
+\label{sec:dd_results}
 \subsubsection{Quy mô dữ liệu}
 Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo các phân hoạch Train, Valid, Test của tập DailyDialog đã khảo sát.
 
@@ -119,42 +119,348 @@ năm nhãn còn lại đều dưới 4,5\%, và \texttt{neutral} nhiều gấp k
 \texttt{happiness} chiếm khoảng 74,4\%; các cảm xúc còn lại, đặc biệt
 \texttt{disgust} (140 lượt) và \texttt{fear} (74 lượt), có rất ít mẫu.
 
-Phân bố cũng không đồng đều giữa các phân hoạch (Bảng~\ref{tab:emo_split}).
+Phân bố cũng không đồng đều giữa các phân hoạch.
 \texttt{happiness} chiếm 43,3\% ở train nhưng chỉ 25,8\% ở valid và 28,1\% ở test,
 trong khi \texttt{neutral} tăng từ 44,4\% ở train lên 59,4\% ở valid và 54,3\% ở
 test. Các cảm xúc tiêu cực tăng rõ ở valid và test: \texttt{anger} từ 3,4\% lên
 5,3\% và 6,2\%, \texttt{sadness} từ 2,6\% lên 4,7\% và 4,8\%. Với tập valid chỉ có
-493 lượt, các nhãn hiếm như \texttt{disgust} và \texttt{fear} chỉ có khoảng vài lượt
-(cần đếm chính xác), nên tỉ lệ ở valid kém ổn định.
+493 lượt, các nhãn hiếm như \texttt{disgust} và \texttt{fear} chỉ chiếm 1 tỉ lệ rất ít, nên tỉ lệ ở valid kém ổn định.
 
 Vì nhãn cảm xúc là đầu vào của bài toán, các đặc điểm trên chủ yếu ảnh hưởng đến
 Task 2 theo hai hướng: các cảm xúc hiếm có ít ví dụ nguyên nhân để huấn luyện, và
 mô hình được huấn luyện trên phân bố cảm xúc khác với phân bố lúc kiểm tra. Do đó
 kết quả ở Task 2 nên được báo cáo theo từng nhãn cảm xúc kèm số mẫu, bên cạnh điểm
-tổng thể.
+tổng thể. 
+\subsubsection{Độ phủ chú giải và nguyên nhân latent}
+Cả 5\,861 lượt không trung tính của DailyDialog đều có chú giải nguyên nhân. Trong đó, 403 tham chiếu evidence là ký hiệu \texttt{b}, thuộc 395 lượt đích (6.7\% trong số lượt có chú giải). Ký hiệu này đi kèm loại \texttt{latent}; 191 lượt chỉ có nguyên nhân latent mà không có evidence dạng lượt số. Do đó, khi chỉ tính các tham chiếu lượt số, còn 5\,670 lượt đích với 9\,512 cặp đích--evidence hợp lệ. Vai trò của marker \texttt{b} và cách xử lý các trường hợp latent được phân tích chi tiết ở mục~\ref{sec:dataset_compare}.
 
-\subsubsection{Đặc điểm hội thoại và chú giải nguyên nhân}
-Để liên hệ EDA với tác vụ RECCON, phân tích tiếp theo cần báo cáo độ dài hội thoại (số lượt), độ dài phát ngôn, số bằng chứng theo phát ngôn cảm xúc, khoảng cách theo lượt giữa bằng chứng và phát ngôn đích, cũng như độ dài đoạn nguyên nhân. Phân bố \texttt{type} được tính trên các chú giải có giá trị và có thể có nhiều loại cho cùng một ví dụ; vì vậy, cần nêu rõ đơn vị đếm và mẫu số.
+
+\subsection{Kết quả EDA trên IEMOCAP}
+\label{sec:ie_results}
+
+% ------------------------------------------------------------
+\subsubsection{Phạm vi và quy ước}
+IEMOCAP (RECCON-IE) trong repo chỉ có một tập test gồm 16 hội thoại và 665 lượt thoại.
+Theo bài báo gốc, 16 hội thoại này được chọn mỗi tình huống một hội thoại và
+toàn bộ được dùng làm tập kiểm tra ngoài miền (out-of-distribution) cho mô hình huấn luyện
+trên DailyDialog. Do đó mục này chỉ mô tả riêng tập test, không có so sánh giữa các phân hoạch.
+
+Bộ nhãn cảm xúc của IEMOCAP gồm sáu nhãn: \texttt{excited}, \texttt{neutral},
+\texttt{frustrated}, \texttt{angry}, \texttt{sad} và \texttt{happy}. Các nhãn được giữ nguyên khi
+thống kê phân bố của IEMOCAP. Các quy ước tính độ dài, evidence, khoảng cách, span và loại nguyên
+nhân giống với mục~\ref{sec:dataset_compare}; kết quả so sánh chung được trình bày riêng ở đó.
+Dữ liệu IEMOCAP còn hai trường phụ không dùng
+trong phân tích: \texttt{explanation} (13 lượt, là ghi chú của người chú giải) và \texttt{flag}
+(13 lượt, đều có giá trị \texttt{F}; trường này không được mô tả trong README của repo).
+
+% ------------------------------------------------------------
+\subsubsection{Phân bố nhãn cảm xúc}
+Mục đích của bước này là mô tả mức cân bằng giữa các nhãn cảm xúc của IEMOCAP và xem tập này khác
+DailyDialog ra sao ở mức tỉ lệ lượt trung tính. Bảng~\ref{tab:ie_emotion} trình bày số lượt và tỉ
+lệ của từng nhãn, cùng số lượt có chú giải nguyên nhân.
 
 \begin{table}[htbp]
     \centering
-    \caption{Các thống kê cần báo cáo cho chú giải nguyên nhân trên DailyDialog.}
-    \label{tab:cause_stats}
-    \begin{tabular}{p{4.1cm}p{9.5cm}}
+    \caption{Phân bố nhãn cảm xúc trong IEMOCAP test (665 lượt thoại).}
+    \label{tab:ie_emotion}
+    \begin{tabular}{lrrr}
         \toprule
-        Đặc điểm & Thống kê cần trình bày \\
+        Nhãn & Số lượt & Tỉ lệ (\%) & Có chú giải nguyên nhân \\
         \midrule
-        Độ dài hội thoại và phát ngôn & Trung bình, trung vị, phân vị cao và giá trị lớn nhất \\
-        Số lượt bằng chứng & Phân bố số lượt bằng chứng cho mỗi phát ngôn đích có chú giải \\
-        Khoảng cách bằng chứng & Phân bố khoảng cách lượt giữa phát ngôn nguyên nhân và phát ngôn đích; quy ước dấu cần được nêu rõ \\
-        Độ dài span nguyên nhân & Trung bình/trung vị số từ và cách tách từ \\
-        Loại nguyên nhân & Số lượng hoặc tỉ lệ theo \texttt{type}, kèm cách xử lý nhiều nhãn \\
+        \texttt{excited}    & 197 & 29.6  & 193 \\
+        \texttt{neutral}    & 142 & 21.4  & 0 \\
+        \texttt{frustrated} & 109 & 16.4  & 109 \\
+        \texttt{angry}      & 89  & 13.4  & 69 \\
+        \texttt{sad}        & 70  & 10.5  & 70 \\
+        \texttt{happy}      & 58  & 8.7   & 53 \\
+        \midrule
+        Tổng                & 665 & 100.0 & 494 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\subsubsection{Khảo sát bổ sung trên IEMOCAP}
-EDA trên IEMOCAP sẽ dùng cùng nhóm câu hỏi và quy tắc tính đã áp dụng cho DailyDialog ở mức phù hợp với cấu trúc dữ liệu: quy mô hội thoại/lượt, phân bố cảm xúc, độ dài hội thoại và đặc điểm chú giải nguyên nhân. Kết quả sẽ được trình bày trong bảng riêng và ghi rõ tệp/phân hoạch được khảo sát. Chỉ sau khi xác nhận hai bộ dữ liệu dùng cùng định nghĩa nhãn, đơn vị đếm và quy tắc xử lý thì mới đưa ra so sánh trực tiếp; nếu không, phần này sẽ mô tả riêng các đặc điểm của IEMOCAP và nêu giới hạn đối chiếu.
+Nhãn \texttt{excited} chiếm nhiều nhất với 197 lượt (29.6\%), tiếp theo là \texttt{neutral}
+(21.4\%), \texttt{frustrated} (16.4\%), \texttt{angry} (13.4\%), \texttt{sad} (10.5\%) và
+\texttt{happy} (8.7\%). Năm nhãn không trung tính chiếm 78.6\% số lượt thoại. 
+
+% ------------------------------------------------------------
+\subsubsection{Độ phủ chú giải nguyên nhân}
+Trong 523 lượt không trung tính của IEMOCAP, có 494 lượt được gán chú giải nguyên nhân; 29 lượt (5.5\%)
+không có. Không có lượt \texttt{neutral} nào được chú giải. Các lượt thiếu chú giải thuộc ba nhãn:
+\texttt{angry} (20 lượt),
+\texttt{happy} (5 lượt) và \texttt{excited} (4 lượt), nên khoảng 22.5\% lượt \texttt{angry} (20 trên
+89) không có chú giải.
+
+Việc thiếu chú giải tập trung ở hai hội thoại: \texttt{train.Ses01M\_script03\_2} (20 lượt thiếu trong
+46 lượt không trung tính) và \texttt{train.train.Ses01F\_script03\_1} (9 lượt thiếu trong 26 lượt
+không trung tính). Mười bốn hội thoại còn lại được chú giải đầy đủ. README và bài báo không giải
+thích nguyên nhân của khoảng trống này, vì vậy các lượt đó được loại khỏi mọi thống kê về nguyên
+nhân và 494 lượt có chú giải được dùng làm mẫu số ở các mục sau.
+
+% ------------------------------------------------------------
+\subsubsection{Nguyên nhân nền (latent)}
+Một số evidence trong dữ liệu không phải số lượt mà là ký hiệu \texttt{b}. Ở IEMOCAP có 74 giá trị
+như vậy, thuộc 70 lượt đích (14.2\% trong 494 lượt có chú giải). Cả 70 lượt này đều mang loại
+\texttt{latent} và ngược lại, mọi lượt mang loại \texttt{latent} đều có ký hiệu \texttt{b}. Trong 70 lượt này, 18 lượt chỉ có nguyên nhân
+latent, không có evidence dạng số nên không dùng để tính khoảng cách; còn lại 476 lượt có ít nhất
+một evidence dạng số với tổng 1\,080 cặp.
+
+Các tham chiếu \texttt{b} không chỉ ra một lượt thoại cụ thể nên được phân tích riêng, không quy đổi
+thành khoảng cách lượt. Nếu tính cả marker này, IEMOCAP có tổng 1\,154 tham chiếu nguyên nhân
+($1\,080$ lượt số và 74 marker \texttt{b}). Bài báo gốc cũng cho biết các lượt chỉ có nguyên nhân
+latent bị bỏ qua trong thí nghiệm của họ; đây là điểm cần cân nhắc khi xây dựng dữ liệu huấn luyện và
+đánh giá ở Task 2. So sánh số liệu latent giữa hai nguồn được trình bày ở mục~\ref{sec:dataset_compare}.
+
+% ------------------------------------------------------------
+\subsubsection{Loại nguyên nhân theo cảm xúc}
+Bảng~\ref{tab:ie_cause_emotion} thống kê số lượt đích có chú giải theo nhãn cảm xúc và loại nguyên
+nhân. Tỉ lệ phần trăm (trong ngoặc) được tính trên số lượt đích có chú giải của từng nhãn. Một lượt
+đích có thể mang nhiều loại nên tổng các tỉ lệ trong một cột vượt quá 100\%; cột tổng khớp với
+Bảng~\ref{tab:cause_types}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \caption{Số lượt đích có chú giải của IEMOCAP test theo cảm xúc và loại nguyên nhân (tỉ lệ \% trên số
+    lượt đích có chú giải của từng cảm xúc). Một lượt đích có thể mang nhiều loại.}
+    \label{tab:ie_cause_emotion}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Loại nguyên nhân & \texttt{excited} & \texttt{frustrated} & \texttt{sad} & \texttt{angry} & \texttt{happy} & Tổng \\
+        \midrule
+        Số lượt đích            & 193 & 109 & 70 & 69 & 53 & 494 \\
+        \midrule
+        \texttt{no-context}     & 107 (55.4) & 46 (42.2) & 38 (54.3) & 28 (40.6) & 24 (45.3) & 243 (49.2) \\
+        \texttt{inter-personal} & 37 (19.2)  & 40 (36.7) & 5 (7.1)   & 27 (39.1) & 21 (39.6) & 130 (26.3) \\
+        \texttt{self-contagion} & 69 (35.8)  & 17 (15.6) & 37 (52.9) & 6 (8.7)   & 8 (15.1)  & 137 (27.7) \\
+        \texttt{hybrid}         & 32 (16.6)  & 36 (33.0) & 7 (10.0)  & 33 (47.8) & 9 (17.0)  & 117 (23.7) \\
+        \texttt{latent}         & 26 (13.5)  & 15 (13.8) & 17 (24.3) & 10 (14.5) & 2 (3.8)   & 70 (14.2) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Loại \texttt{no-context} là loại phổ biến nhất ở bốn nhãn (\texttt{excited} 55.4\%, \texttt{sad}
+54.3\%, \texttt{happy} 45.3\%, \texttt{frustrated} 42.2\%); riêng \texttt{angry} có loại \texttt{hybrid}
+cao nhất (47.8\%), cao hơn \texttt{no-context} (40.6\%). Nhãn \texttt{sad} khác biệt rõ nhất: tỉ lệ
+\texttt{self-contagion} là 52.9\% (so với 35.8\% ở \texttt{excited} và không quá 15.6\% ở ba nhãn còn
+lại), tỉ lệ \texttt{latent} là 24.3\% (cao nhất) và tỉ lệ \texttt{inter-personal} chỉ 7.1\% (thấp
+nhất). Ngược lại, \texttt{angry} có tỉ lệ \texttt{self-contagion} thấp nhất (8.7\%, 6 lượt) và
+\texttt{inter-personal} cao (39.1\%), tương tự \texttt{happy} (39.6\%) và \texttt{frustrated}
+(36.7\%).
+
+Các nhận xét trên chỉ mang tính mô tả. Mỗi ô có rất ít mẫu (nhãn nhiều nhất là 193 lượt, nhãn ít nhất
+là 53 lượt, một số ô chỉ có 2 đến 6 lượt), không có kiểm định thống kê, và 20 trên 89 lượt
+\texttt{angry} không có chú giải nên các tỉ lệ của \texttt{angry} chỉ dựa trên 69 lượt. Ngoài ra chỉ có
+16 hội thoại và hội thoại dài nhất (110 lượt) đóng góp 74 lượt đích, chiếm 15.0\% mẫu, nên các tỉ lệ
+này có thể phản ánh đặc điểm của một vài hội thoại cụ thể hơn là quy luật chung của từng cảm xúc.
+\subsection{So sánh DailyDialog và IEMOCAP}
+\label{sec:dataset_compare}
+
+Mục này so sánh các đặc điểm có cùng định nghĩa và đơn vị đo. DailyDialog gộp ba phân hoạch train, valid và test; IEMOCAP chỉ có tệp test gồm 16 hội thoại. Vì vậy, kết quả đối chiếu mô tả dữ liệu hiện có, không đại diện cho toàn bộ IEMOCAP. Phân bố nhãn cảm xúc không gộp vào so sánh này do hai bộ dữ liệu sử dụng các nhãn khác nhau.
+
+\subsubsection{Độ dài hội thoại, phát ngôn và span}
+Bảng~\ref{tab:dialogue_cause_summary} so sánh quy mô và các thống kê độ dài. Hội thoại IEMOCAP dài hơn theo số lượt (trung vị 36 so với 10), nhưng phát ngôn DailyDialog dài hơn nhẹ theo trung bình (13.95 so với 11.68 từ). Độ dài span nguyên nhân có trung vị 8 từ ở cả hai tập. DailyDialog có đuôi phân bố dài hơn, với span tối đa 133 từ so với 38 từ ở IEMOCAP test.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Quy mô và độ dài hội thoại/phát ngôn/span. Các độ dài ghi theo trung bình (trung vị); p90 là phân vị 90; max là giá trị lớn nhất.}
+    \label{tab:dialogue_cause_summary}
+    \begin{tabular}{p{6.0cm}rr}
+        \toprule
+        Đặc điểm & DailyDialog & IEMOCAP (test) \\
+        \midrule
+        Số hội thoại / số lượt thoại & 1\,106 / 11\,104 & 16 / 665 \\
+        Số lượt mỗi hội thoại, trung bình (trung vị); max & 10.04 (10); 31 & 41.56 (36); 110 \\
+        Số từ mỗi phát ngôn, trung bình (trung vị); max & 13.95 (11); 261 & 11.68 (9); 55 \\
+        Số từ mỗi span, trung bình (trung vị); p90; max & 9.65 (8); 17; 133 & 10.94 (8); 21; 38 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Số evidence trên mỗi đích và khoảng cách tới nguyên nhân}
+Một cặp evidence được tính khi tham chiếu trỏ tới một lượt thoại có chỉ số dạng số. Marker \texttt{b} không trỏ tới lượt cụ thể nên không nằm trong các thống kê khoảng cách. Số evidence trung bình được tính trên các phát ngôn đích có ít nhất một tham chiếu số: 1.68 ở DailyDialog và 2.27 ở IEMOCAP test; trung vị lần lượt là 1 và 2.
+
+Khoảng cách trong Bảng~\ref{tab:evidence_distance_buckets} là trị tuyệt đối của \textit{lượt đích trừ lượt nguyên nhân}. Nhóm 0 là cùng lượt, nhóm 1 là cách một lượt, nhóm 2 là cách hai lượt và nhóm $\geq 3$ là cách ít nhất ba lượt. Mẫu số là toàn bộ cặp đích--evidence số hợp lệ trong từng tập.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Khoảng cách lượt giữa đích và evidence (số cặp; tỉ lệ trong các cặp evidence dạng số).}
+    \label{tab:evidence_distance_buckets}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Tập & Tổng cặp & 0 & 1 & 2 & $\geq 3$ \\
+        \midrule
+        DailyDialog & 9\,512 & 3\,506 (36.9\%) & 2\,951 (31.0\%) & 1\,252 (13.2\%) & 1\,803 (19.0\%) \\
+        IEMOCAP test & 1\,080 & 249 (23.1\%) & 184 (17.0\%) & 125 (11.6\%) & 522 (48.3\%) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Ở DailyDialog, 67.9\% cặp evidence nằm cùng lượt hoặc cách một lượt, trong khi tỉ lệ này ở IEMOCAP test là 40.1\%. Gần một nửa cặp evidence IEMOCAP (48.3\%) cách đích ít nhất ba lượt, so với 19.0\% ở DailyDialog. Điều này cho thấy mô hình đánh giá trên IEMOCAP cần khai thác ngữ cảnh xa hơn; tuy nhiên, kết luận chỉ áp dụng cho phân hoạch test IEMOCAP hiện có.
+
+\subsubsection{Phân bố tổng thể loại nguyên nhân}
+Bảng~\ref{tab:cause_types} đếm số phát ngôn đích mang từng loại. Mẫu số là các đích có ít nhất một nhãn \texttt{type} hợp lệ (5\,861 ở DailyDialog và 494 ở IEMOCAP test). Vì chú giải cho phép một đích có nhiều loại, các tỉ lệ không cộng thành 100\%.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Phân bố loại nguyên nhân tổng thể (số đích được gán loại; tỉ lệ trên các đích có ít nhất một loại hợp lệ).}
+    \label{tab:cause_types}
+    \begin{tabular}{lrr}
+        \toprule
+        Loại nguyên nhân & DailyDialog ($n=5\,861$) & IEMOCAP test ($n=494$) \\
+        \midrule
+        \texttt{no-context} & 3\,370 (57.5\%) & 243 (49.2\%) \\
+        \texttt{inter-personal} & 2\,454 (41.9\%) & 130 (26.3\%) \\
+        \texttt{self-contagion} & 693 (11.8\%) & 137 (27.7\%) \\
+        \texttt{hybrid} & 862 (14.7\%) & 117 (23.7\%) \\
+        \texttt{latent} & 395 (6.7\%) & 70 (14.2\%) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\texttt{no-context} là loại phổ biến nhất ở cả hai tập. DailyDialog có tỉ lệ \texttt{inter-personal} cao hơn (41.9\% so với 26.3\%), còn IEMOCAP test có tỉ lệ \texttt{self-contagion}, \texttt{hybrid} và \texttt{latent} cao hơn.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{eda/cause_stats/DailyDialog_cause_eda.png}
+        \\[2pt]\textbf{(a) DailyDialog}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{eda/cause_stats/IEMOCAP_test_only_cause_eda.png}
+        \\[2pt]\textbf{(b) IEMOCAP (test)}
+    \end{minipage}
+    \caption{Phân bố độ dài hội thoại, phát ngôn và các chú giải nguyên nhân; đơn vị đếm được ghi trong từng biểu đồ.}
+    \label{fig:cause_eda}
+\end{figure}
+
+% ============================================================
+% Mục: Đánh giá và phân tích (cuối phần Task 1)
+% Dùng trong file chính: \input{section_danh_gia_phan_tich}
+% Gói cần có: booktabs
+%
+% Cần chỉnh cho khớp báo cáo của bạn:
+%   \cite{reccon}          -> khóa BibTeX của bài báo RECCON
+%   \ref{sec:cause_chars}  -> nhãn mục so sánh DailyDialog và IEMOCAP
+%   \ref{sec:ie_results}   -> nhãn mục kết quả EDA trên IEMOCAP
+% Các chỗ [TODO ...] là quyết định thiết kế của bạn, cần tự điền.
+% Mọi con số lấy từ kết quả EDA ở các mục trước; hãy đối chiếu lại với notebook.
+% ============================================================
 
 \subsection{Đánh giá và phân tích}
-EDA DailyDialog là căn cứ ban đầu để lựa chọn cách chuẩn bị dữ liệu và chỉ số đánh giá cho Task 2, nhưng chưa đủ để kết luận các đặc điểm đó cũng đúng với IEMOCAP. Sau khi hoàn tất khảo sát IEMOCAP, cần tổng hợp riêng các phát hiện của từng tập, chỉ ra đặc điểm chung và khác biệt có bằng chứng, rồi thảo luận tác động đến thực nghiệm. Các quyết định như chuẩn hóa nhãn, cắt độ dài đầu vào hoặc ưu tiên macro-F1 chỉ nên ghi nhận nếu chúng thực sự được áp dụng; cần mô tả rõ quy tắc và lý do.
+\label{sec:evaluation}
+
+Mục này tổng hợp các kết quả EDA ở các mục trước, nêu những vấn đề của dữ liệu có thể ảnh hưởng
+đến việc xây dựng và đánh giá mô hình, và rút ra các hệ quả cho Task 2.
+
+% ------------------------------------------------------------
+\subsubsection{Tóm tắt các phát hiện chính}
+\begin{itemize}
+    \item \textbf{Hai nguồn có ngữ cảnh khác nhau.} DailyDialog gồm các hội thoại ngắn (trung vị 10
+    lượt) với nguyên nhân thường nằm gần: khoảng cách trung bình tới lượt nguyên nhân là 1.47. IEMOCAP
+    test gồm các hội thoại dài hơn nhiều (trung vị 36 lượt, dài nhất 110 lượt) với nguyên nhân xa hơn
+    (khoảng cách trung bình 5.06) và nhiều evidence hơn cho mỗi đích (2.27 so với 1.68).
+    \item \textbf{Phân bố nhãn cảm xúc.} DailyDialog mất cân bằng mạnh: \texttt{neutral} và
+    \texttt{happiness} chiếm 86.5\% số lượt, và phân bố còn lệch giữa train với valid/test. IEMOCAP cân
+    bằng hơn nhưng dùng bộ nhãn khác và có tỉ lệ lượt mang cảm xúc
+    cao hơn (78.6\% so với 52.8\%).
+    \item \textbf{Nguyên nhân thường không chỉ nằm ở lượt liền trước.} Ở DailyDialog, 36.9\% cặp đích--evidence
+    nằm ngay trong lượt đích và 19.0\% cách đích từ 3 lượt trở lên; ở IEMOCAP các tỉ lệ này là 23.1\% và 48.3\%.
+    Một đích thường có nhiều evidence và nhiều loại nguyên nhân.
+    \item \textbf{Chất lượng chú giải không hoàn toàn đồng đều.} Có nhãn cảm xúc không chuẩn và phải đồng bộ (15 lượt ở
+    DailyDialog), nguyên nhân latent không gắn với lượt hay đoạn văn bản cụ thể, 29 lượt không trung tính
+    thiếu chú giải ở IEMOCAP.
+    \item \textbf{Phạm vi kết luận bị giới hạn.} IEMOCAP chỉ có 16 hội thoại trong một tập kiểm tra, tập valid
+    của DailyDialog chỉ có 47 hội thoại.
+\end{itemize}
+
+% ------------------------------------------------------------
+\subsubsection{Các vấn đề ảnh hưởng đến Task 2}
+Bảng~\ref{tab:issues} liệt kê các vấn đề của dữ liệu, bằng chứng từ EDA và ảnh hưởng hoặc hướng xử lý tương ứng.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Các vấn đề của dữ liệu có thể ảnh hưởng đến Task 2.}
+    \label{tab:issues}
+    \begin{tabular}{p{3.0cm}p{5.3cm}p{5.5cm}}
+        \toprule
+        Vấn đề & Bằng chứng từ EDA & Ảnh hưởng và hướng xử lý \\
+        \midrule
+        Mất cân bằng nhãn cảm xúc (DailyDialog) &
+        \texttt{neutral} và \texttt{happiness} chiếm 86.5\%; \texttt{fear} chỉ 74 lượt (0.7\%), \texttt{disgust} 140 lượt (1.3\%) &
+        Cảm xúc hiếm có ít ví dụ nguyên nhân để học; báo cáo kết quả theo từng nhãn kèm số mẫu bên cạnh điểm tổng \\
+        \addlinespace
+        Lệch phân bố giữa các phân hoạch &
+        \texttt{happiness} 43.3\% ở train nhưng 25.8\% ở valid và 28.1\% ở test; \texttt{anger} 3.4\% ở train, 5.3\% ở valid, 6.2\% ở test &
+        Mô hình được huấn luyện và kiểm tra trên các phân bố cảm xúc khác nhau; cần thận trọng khi diễn giải điểm \\
+        \addlinespace
+        Tập valid nhỏ &
+        47 hội thoại, 493 lượt; nhãn hiếm chỉ có vài lượt &
+        Chênh lệch nhỏ giữa các cấu hình trên valid chưa đủ căn cứ; cần chạy lặp nhiều seed và báo cáo độ biến thiên \\
+        \addlinespace
+        Khác biệt giữa hai nguồn &
+        IEMOCAP có nhãn \texttt{excited}, \texttt{frustrated}; hội thoại trung vị 36 so với 10 lượt; khoảng cách trung bình 5.06 so với 1.47 &
+        IEMOCAP là bài kiểm tra ngoài miền; cần xử lý nhãn chưa gặp khi huấn luyện (nếu nhãn cảm xúc là đầu vào) và ngữ cảnh dài hơn \\
+        \addlinespace
+        Bằng chứng ở xa hoặc gồm nhiều lượt &
+        Cặp cách từ 3 lượt trở lên: 19.0\% (DailyDialog), 48.3\% (IEMOCAP); trung bình 1.68 và 2.27 evidence mỗi đích &
+        Chỉ xét lượt đích hoặc lượt liền trước sẽ bỏ sót nhiều bằng chứng; cần chọn cửa sổ ngữ cảnh phù hợp và cho phép nhiều đáp án mỗi đích \\
+        \addlinespace
+        Độ dài đầu vào và ngoại lệ &
+        Phát ngôn dài nhất 261 từ; span dài nhất 133 từ (phân vị 90 là 17 từ); hội thoại IEMOCAP dài nhất 110 lượt &
+        Cần giới hạn độ dài theo số token của tokenizer (các số liệu trên đếm theo khoảng trắng) và quy tắc cắt ngữ cảnh \\
+        \addlinespace
+        Nguyên nhân latent &
+        395 đích ở DailyDialog (191 đích chỉ có latent) và 70 đích ở IEMOCAP (18 đích chỉ có latent); ký hiệu \texttt{b} không phải số lượt &
+        Không có lượt hay đoạn văn bản để huấn luyện; bài báo gốc bỏ qua các lượt chỉ có latent~\cite{reccon}; cần quyết định giữ hay bỏ và ghi rõ \\
+        \addlinespace
+        Chú giải thiếu hoặc bất thường &
+        29 lượt IEMOCAP không trung tính thiếu chú giải (trong 2 hội thoại); 15 lượt DailyDialog có nhãn không chuẩn; 2 cặp trỏ tới lượt sau &
+        Nhãn đã được chuẩn hóa; các lượt thiếu chú giải được loại khỏi thống kê nguyên nhân; các trường hợp bất thường được ghi nhận \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ------------------------------------------------------------
+\subsubsection{Hệ quả cho thiết kế và đánh giá ở Task 2}
+
+\paragraph{Biểu diễn ngữ cảnh.}
+Với DailyDialog, khoảng cách có phân vị 90 là 4 lượt nên một cửa sổ vài lượt trước đích đã bao phủ phần lớn
+các cặp; với IEMOCAP, phân vị 90 là 14 lượt và nguyên nhân thường xa hơn, nên cần ngữ cảnh rộng hơn.
+Đồng thời, 36.9\% cặp ở DailyDialog và 23.1\% cặp ở IEMOCAP nằm ngay trong lượt đích, nên lượt đích cũng cần
+được xét như một ứng viên nguyên nhân. [TODO: nêu cửa sổ ngữ cảnh và độ dài đầu vào tối đa đã chọn, sau khi
+đo lại bằng tokenizer của mô hình.]
+
+\paragraph{Khai thác loại nguyên nhân và quan hệ giữa người nói.}
+Các loại nguyên nhân phản ánh quan hệ giữa người nói với lượt nguyên nhân: \texttt{inter-personal} xuất hiện ở
+41.9\% đích của DailyDialog và 26.3\% đích của IEMOCAP, \texttt{self-contagion} ở 11.8\% và 27.7\%, \texttt{hybrid}
+ở 14.7\% và 23.7\%. Đối với hướng xử lý dựa trên đồ thị, đây là gợi ý để biểu diễn các cạnh giữa các lượt thoại
+theo thứ tự thời gian và theo người nói, thay vì chỉ theo khoảng cách. Gợi ý này cần được kiểm chứng bằng thực
+nghiệm. [TODO: nêu thiết kế đồ thị cụ thể ở Task 2.]
+
+\paragraph{Xử lý dữ liệu đặc biệt.}
+Các lượt chỉ có nguyên nhân latent (191 ở DailyDialog, 18 ở IEMOCAP) không có lượt hay đoạn văn bản làm đáp án, và
+các lượt thiếu chú giải (29 ở IEMOCAP) không có đáp án. [TODO: nêu quyết định giữ hay loại bỏ, và áp dụng nhất
+quán cho huấn luyện lẫn đánh giá.] Các nhãn cảm xúc không chuẩn của DailyDialog đã được chuẩn hóa trước khi
+huấn luyện, với bảng ánh xạ ghi ở mục dữ liệu.
+
+\paragraph{Đánh giá.}
+Do nhãn cảm xúc mất cân bằng và phân bố lệch giữa các phân hoạch, kết quả Task 2 nên được báo cáo theo từng nhãn
+cảm xúc kèm số mẫu, bên cạnh điểm tổng. Điểm trên tập valid cần diễn giải thận trọng vì quy mô nhỏ. Kết quả
+trên IEMOCAP nên được trình bày riêng như một đánh giá ngoài miền, không gộp chung với kết quả DailyDialog, vì
+hai nguồn khác nhau về bộ nhãn và cấu trúc ngữ cảnh (mục~\ref{sec:dd_results}, mục~\ref{sec:ie_results}).
+
+% ------------------------------------------------------------
+\subsubsection{Hạn chế của phân tích}
+Các kết luận ở trên có những giới hạn sau. IEMOCAP chỉ gồm 16 hội thoại trong một tập kiểm tra, và một hội thoại
+dài nhất đóng góp 15.0\% số lượt đích có chú giải, nên các thống kê theo cảm xúc và theo loại nguyên nhân chỉ
+mang tính mô tả. Các phân tích không kèm kiểm định thống kê. Độ dài được đếm theo khoảng trắng, không phải theo
+token của mô hình. Cuối cùng, EDA dựa trên chú giải được công bố trong repo và không đánh giá độ chính xác của
+chính chú giải đó.

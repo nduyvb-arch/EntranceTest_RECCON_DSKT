@@ -1,0 +1,7 @@
+split,emotion,utterance_count,pct_within_split
+test,angry,89,13.383458646616543
+test,excited,197,29.624060150375943
+test,frustrated,109,16.390977443609025
+test,happy,58,8.721804511278195
+test,neutral,142,21.353383458646615
+test,sad,70,10.526315789473683

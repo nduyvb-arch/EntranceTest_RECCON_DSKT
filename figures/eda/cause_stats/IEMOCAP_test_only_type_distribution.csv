@@ -1,0 +1,6 @@
+type,target_count,pct_of_targets_with_type
+hybrid,117,23.684210526315788
+inter-personal,130,26.31578947368421
+latent,70,14.17004048582996
+no-context,243,49.19028340080971
+self-contagion,137,27.732793522267208
