@@ -1,2 +1,31 @@
-\section{Task 2: Thực nghiệm và đánh giá}
-% TODO: Trình bày thiết lập, cấu hình, metric, kết quả, so sánh và phân tích.
+\section{Kết quả và phân tích thực nghiệm}
+
+\subsection{Môi trường và dữ liệu}
+Notebook \texttt{04\_task2\_kaggle\_experiment.ipynb} thực hiện toàn bộ tiền xử lý, huấn luyện và đánh giá. Thực nghiệm được thiết kế để chạy trên Kaggle GPU, dùng checkpoint \texttt{FacebookAI/roberta-base}. Các số lượng mẫu sau bước ghép ID với annotation và lọc ứng viên tương lai được notebook in ra và cần được ghi lại khi chạy.
+
+\subsection{Kết quả định lượng}
+Không điền trước các giá trị metric: bảng dưới đây cần được cập nhật từ \texttt{task2\_metrics.csv} sau khi notebook chạy hoàn tất. Điều này tránh nhầm kết quả dự kiến với kết quả quan sát được. Báo cáo cần ghi rõ số seed, số epoch checkpoint được chọn và số mẫu đánh giá tương ứng.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả CEE trên hai tập đánh giá. Thay dấu gạch bằng giá trị xuất ra từ notebook.}
+\label{tab:task2-main-results}
+\begin{tabular}{llrrrr}
+\toprule
+Tập đánh giá & Mô hình & Accuracy & F1 dương & F1 âm & Macro-F1 \\
+\midrule
+DailyDialog test & RoBERTa cặp & -- & -- & -- & -- \\
+DailyDialog test & RoBERTa + R-GCN & -- & -- & -- & -- \\
+IEMOCAP test & RoBERTa cặp & -- & -- & -- & -- \\
+IEMOCAP test & RoBERTa + R-GCN & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích và đánh giá}
+Sau khi có kết quả, trước hết so sánh hai mô hình trên DailyDialog test để xem thông tin quan hệ lượt/người nói có cải thiện Macro-F1 và F1 dương so với baseline hay không. Tiếp đó đối chiếu riêng từng mô hình giữa DailyDialog và IEMOCAP nhằm nhận diện mức suy giảm khi chuyển miền. Không xem IEMOCAP là phép đo tổng quát hóa tuyệt đối vì tập này khác nguồn hội thoại và chỉ có phân hoạch test trong bản dữ liệu đang dùng.
+
+Notebook lưu xác suất dự đoán theo từng cặp, do đó có thể kiểm tra false positive và false negative, đặc biệt theo khoảng cách giữa ứng viên và đích, cùng/khác người nói, và nhãn cảm xúc. Khi diễn giải, cần cân nhắc mất mát do giới hạn độ dài văn bản, độ lệch lớp, khác biệt miền, và việc mô hình đồ thị chỉ có ba nút tổng quát. Nếu một cấu hình tốt hơn, chỉ kết luận về kết quả quan sát được trong thiết lập Fold 1/seed đã chạy; để kết luận ổn định hơn cần chạy nhiều seed và báo cáo trung bình cùng độ lệch chuẩn.
+
+\subsection{Tệp đầu ra}
+Notebook lưu bảng metric, lịch sử validation theo epoch, checkpoint tốt nhất và dự đoán từng mẫu vào thư mục \texttt{reccon\_task2}. Các tệp này là nguồn để điền Bảng~\ref{tab:task2-main-results} và bổ sung biểu đồ so sánh sau khi hoàn tất lượt chạy Kaggle.
