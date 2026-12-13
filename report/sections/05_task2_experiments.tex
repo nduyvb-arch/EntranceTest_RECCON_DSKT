@@ -1,31 +1,37 @@
-\section{Kết quả và phân tích thực nghiệm}
+\section{Kết quả, đánh giá và phân tích Task 2}
 
-\subsection{Môi trường và dữ liệu}
-Notebook \texttt{04\_task2\_kaggle\_experiment.ipynb} thực hiện toàn bộ tiền xử lý, huấn luyện và đánh giá. Thực nghiệm được thiết kế để chạy trên Kaggle GPU, dùng checkpoint \texttt{FacebookAI/roberta-base}. Các số lượng mẫu sau bước ghép ID với annotation và lọc ứng viên tương lai được notebook in ra và cần được ghi lại khi chạy.
-
-\subsection{Kết quả định lượng}
-Không điền trước các giá trị metric: bảng dưới đây cần được cập nhật từ \texttt{task2\_metrics.csv} sau khi notebook chạy hoàn tất. Điều này tránh nhầm kết quả dự kiến với kết quả quan sát được. Báo cáo cần ghi rõ số seed, số epoch checkpoint được chọn và số mẫu đánh giá tương ứng.
+\subsection{Kết quả tổng hợp qua năm seed}
+Kết quả được tổng hợp từ năm lần chạy Fold 1 với seed 42, 43, 44, 45 và 46. Mỗi lần chạy huấn luyện cùng baseline RoBERTa và biến thể RoBERTa + pair-RGCN, chọn checkpoint bằng DailyDialog validation, rồi đánh giá trên cùng DailyDialog test và IEMOCAP test. Bảng~\ref{tab:task2-five-seeds} báo cáo trung bình $\pm$ độ lệch chuẩn mẫu qua năm seed; các metric nằm trong khoảng $[0,1]$ và được làm tròn đến ba chữ số thập phân.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả CEE trên hai tập đánh giá. Thay dấu gạch bằng giá trị xuất ra từ notebook.}
-\label{tab:task2-main-results}
-\begin{tabular}{llrrrr}
+\small
+\caption{Kết quả CEE trên Fold 1, trung bình $\pm$ độ lệch chuẩn mẫu qua năm seed.}
+\label{tab:task2-five-seeds}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
 \toprule
-Tập đánh giá & Mô hình & Accuracy & F1 dương & F1 âm & Macro-F1 \\
+Tập test & Mô hình & Accuracy & F1 dương & F1 âm & Macro-F1 \\
 \midrule
-DailyDialog test & RoBERTa cặp & -- & -- & -- & -- \\
-DailyDialog test & RoBERTa + R-GCN & -- & -- & -- & -- \\
-IEMOCAP test & RoBERTa cặp & -- & -- & -- & -- \\
-IEMOCAP test & RoBERTa + R-GCN & -- & -- & -- & -- \\
+DailyDialog & RoBERTa cặp & 0.819 $\pm$ 0.007 & 0.662 $\pm$ 0.012 & 0.876 $\pm$ 0.005 & 0.769 $\pm$ 0.008 \\
+DailyDialog & RoBERTa + pair-RGCN & 0.835 $\pm$ 0.009 & 0.671 $\pm$ 0.012 & 0.890 $\pm$ 0.007 & 0.780 $\pm$ 0.009 \\
+IEMOCAP & RoBERTa cặp & 0.903 $\pm$ 0.011 & 0.374 $\pm$ 0.017 & 0.947 $\pm$ 0.007 & 0.661 $\pm$ 0.008 \\
+IEMOCAP & RoBERTa + pair-RGCN & 0.915 $\pm$ 0.006 & 0.401 $\pm$ 0.022 & 0.954 $\pm$ 0.003 & 0.678 $\pm$ 0.012 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}%
 \end{table}
+\FloatBarrier
+\subsection{Đánh giá kết quả}
+Trên DailyDialog test, pair-RGCN đạt Macro-F1 trung bình 0.780, cao hơn baseline 0.769; mức chênh lệch theo cặp seed là $0.011\pm0.010$. Pair-RGCN có Macro-F1 cao hơn ở 4/5 seed. Trên IEMOCAP test, Macro-F1 trung bình là 0.678 so với 0.661, chênh lệch theo seed $0.017\pm0.019$; pair-RGCN cũng cao hơn ở 4/5 seed. Như vậy, mức tăng trung bình xuất hiện ở cả đánh giá trong miền và ngoài miền, nhưng mức biến thiên giữa các seed—đặc biệt trên IEMOCAP—không nhỏ so với chênh lệch trung bình.
 
-\subsection{Phân tích và đánh giá}
-Sau khi có kết quả, trước hết so sánh hai mô hình trên DailyDialog test để xem thông tin quan hệ lượt/người nói có cải thiện Macro-F1 và F1 dương so với baseline hay không. Tiếp đó đối chiếu riêng từng mô hình giữa DailyDialog và IEMOCAP nhằm nhận diện mức suy giảm khi chuyển miền. Không xem IEMOCAP là phép đo tổng quát hóa tuyệt đối vì tập này khác nguồn hội thoại và chỉ có phân hoạch test trong bản dữ liệu đang dùng.
+F1 dương trung bình tăng từ 0.662 lên 0.671 trên DailyDialog và từ 0.374 lên 0.401 trên IEMOCAP. Tuy nhiên, số seed mà F1 dương của pair-RGCN cao hơn baseline là 3/5 trên DailyDialog và 4/5 trên IEMOCAP. F1 âm và Accuracy trung bình đều cao hơn với pair-RGCN. Vì vậy, kết quả cho thấy xu hướng cải thiện nhưng chưa phải mức tăng đồng đều ở mọi seed và mọi chỉ số.
 
-Notebook lưu xác suất dự đoán theo từng cặp, do đó có thể kiểm tra false positive và false negative, đặc biệt theo khoảng cách giữa ứng viên và đích, cùng/khác người nói, và nhãn cảm xúc. Khi diễn giải, cần cân nhắc mất mát do giới hạn độ dài văn bản, độ lệch lớp, khác biệt miền, và việc mô hình đồ thị chỉ có ba nút tổng quát. Nếu một cấu hình tốt hơn, chỉ kết luận về kết quả quan sát được trong thiết lập Fold 1/seed đã chạy; để kết luận ổn định hơn cần chạy nhiều seed và báo cáo trung bình cùng độ lệch chuẩn.
+\subsection{Phân tích lỗi và khác biệt miền}
+Ở cả hai tập, pair-RGCN có precision lớp dương trung bình cao hơn nhưng recall thấp hơn baseline. Trên DailyDialog, precision tăng từ 0.648 lên 0.705 trong khi recall giảm từ 0.677 xuống 0.641. Trên IEMOCAP, precision tăng từ 0.443 lên 0.526 còn recall giảm nhẹ từ 0.334 xuống 0.325. Điều này cho thấy biến thể đồ thị có xu hướng dự đoán lớp nguyên nhân thận trọng hơn: giảm dự đoán dương sai nhưng bỏ sót thêm một phần các cặp nguyên nhân thật. F1 dương và Macro-F1 tổng hợp hai mặt này.
 
-\subsection{Tệp đầu ra}
-Notebook lưu bảng metric, lịch sử validation theo epoch, checkpoint tốt nhất và dự đoán từng mẫu vào thư mục \texttt{reccon\_task2}. Các tệp này là nguồn để điền Bảng~\ref{tab:task2-main-results} và bổ sung biểu đồ so sánh sau khi hoàn tất lượt chạy Kaggle.
+Khi đánh giá ngoài miền trên IEMOCAP thì điểm số giảm rõ rệt. Macro-F1 trung bình giảm từ 0.769 trên DailyDialog xuống 0.661 trên IEMOCAP với baseline, và từ 0.780 xuống 0.678 với pair-RGCN. F1 dương tương ứng giảm từ 0.662 xuống 0.374 và từ 0.671 xuống 0.401. Trong khi đó, Accuracy trên IEMOCAP cao hơn, nhưng chỉ 8.7\% cặp của tập này là dương (1{,}080/12{,}385), so với 26.2\% ở DailyDialog (1{,}894/7{,}224). Tỉ lệ lớp âm lớn giúp Accuracy cao; do đó F1 dương và Macro-F1 phù hợp hơn để đánh giá khả năng tìm nguyên nhân khi chuyển miền.
+
+\subsection{Kết luận và giới hạn của thực nghiệm}
+Qua năm seed, RoBERTa + pair-RGCN có Macro-F1 trung bình cao hơn RoBERTa cặp khoảng 0.011 trên DailyDialog và 0.017 trên IEMOCAP, đồng thời đạt kết quả cao hơn ở 4/5 seed trên mỗi tập. Đây là bằng chứng thực nghiệm ban đầu ủng hộ biến thể đồ thị trong thiết lập hiện tại, nhưng chưa đủ để khẳng định ưu thế chắc chắn: chỉ có một fold, chênh lệch dao động giữa seed, và pair-RGCN còn dùng embedding cảm xúc ứng viên mà baseline không có. Do đó, chưa thể tách riêng phần cải thiện đến từ R-GCN, đặc trưng vị trí/người nói hay embedding cảm xúc; cần ablation để kiểm tra từng thành phần. Năm seed đo độ nhạy với ngẫu nhiên hóa trong Fold 1, không đo độ biến thiên giữa các fold. IEMOCAP chỉ được dùng làm đánh giá ngoài miền.
+
+Các kết quả theo seed, cấu hình chạy và dự đoán từng cặp được lưu tại \texttt{experiments/results/fold1/seed42} đến \texttt{seed46}; bảng gộp có thể đối chiếu trong \texttt{experiments/results/fold1/seed\_summary.csv}. Bảng này dùng mean $\pm$ sample standard deviation, không phải khoảng tin cậy hay kiểm định ý nghĩa thống kê.

@@ -1,3 +1,16 @@
 \section{Kết luận}
 
-Tóm tắt những việc đã hoàn thành trong Task 1 và Task 2, các kết quả chính cùng nhận xét rút ra từ quá trình đánh giá. Nêu ngắn gọn các hạn chế còn lại và hướng cải thiện khả thi dựa trên kết quả thực tế.
+\subsection{Kết luận Task 1}
+Khảo sát cho thấy DailyDialog và IEMOCAP cung cấp hai bối cảnh bổ sung nhưng khác biệt rõ rệt cho bài toán nhận diện nguyên nhân cảm xúc. DailyDialog có nhiều lượt \texttt{neutral} và \texttt{happiness}, phân bố nhãn lệch giữa các phân hoạch, độ dài hội thoại thường ngắn hơn IEMOCAP. IEMOCAP test có hội thoại dài hơn đáng kể và nhiều cặp evidence ở xa lượt đích hơn: 48.3\% cách ít nhất ba lượt, so với 19.0\% ở DailyDialog. IEMOCAP cũng có nhiều evidence hơn trên mỗi đích và bộ nhãn cảm xúc riêng, nên phù hợp để khảo sát khả năng chuyển miền nhưng không thể gộp trực tiếp với kết quả trên DailyDialog.
+
+EDA đồng thời chỉ ra các giới hạn của chú giải cần được xét khi xây dựng dữ liệu: 29 lượt không trung tính của IEMOCAP thiếu chú giải nguyên nhân; marker \texttt{b} biểu thị nguyên nhân latent nhưng không trỏ tới một lượt cụ thể; và một đích có thể mang nhiều loại nguyên nhân. 
+
+Từ các đặc điểm này, Task 2 cần dùng ngữ cảnh hội thoại, cho phép ứng viên nguyên nhân ở nhiều khoảng cách và giữ khả năng phát hiện nguyên nhân ngay trong lượt đích. Kết quả nên được báo cáo riêng cho DailyDialog và IEMOCAP, ưu tiên các chỉ số phản ánh cả hai lớp như Macro-F1 và F1 dương bên cạnh Accuracy. Các kết luận của Task 1 mang tính mô tả; đặc biệt, thống kê IEMOCAP bị giới hạn bởi việc chỉ có 16 hội thoại trong một phân hoạch test.
+
+\subsection{Kết luận Task 2}
+Task 2 khảo sát các hướng giải quyết CEE trên RECCON, gồm baseline entailment, học đa nhiệm MuTEC, đồ thị vị trí/người nói PAGE và đồ thị tri thức commonsense KEC. Từ khảo sát, thực nghiệm so sánh baseline RoBERTa với biến thể RoBERTa + pair-RGCN gọn. Đầu vào gồm cảm xúc đích, phát ngôn đích, phát ngôn ứng viên và ngữ cảnh; đầu ra là nhãn nhị phân cho biết ứng viên có phải nguyên nhân của cảm xúc đích hay không.
+
+Trong năm lần chạy với seed 42--46 trên Fold 1, RoBERTa + pair-RGCN đạt Macro-F1 trung bình $0.780\pm0.009$ trên DailyDialog test và $0.678\pm0.012$ trên IEMOCAP test; RoBERTa cặp đạt lần lượt $0.769\pm0.008$ và $0.661\pm0.008$. Pair-RGCN có Macro-F1 cao hơn ở bốn trong năm seed trên mỗi tập. Trên IEMOCAP, F1 dương của cả hai mô hình thấp hơn rõ rệt so với DailyDialog, cho thấy khả năng nhận diện cặp nguyên nhân suy giảm khi đánh giá ngoài miền trong thiết lập này. Pair-RGCN có precision dương trung bình cao hơn nhưng recall dương thấp hơn baseline trên cả hai tập; do đó, mức tăng Macro-F1 đi cùng sự đánh đổi giữa giảm dự đoán dương sai và bỏ sót thêm một số cặp nguyên nhân.
+
+Kết quả là bằng chứng ban đầu có lợi cho biến thể pair-RGCN trong cấu hình đã thử, nhưng chưa đủ để kết luận mô hình đồ thị tốt hơn một cách ổn định hoặc để quy mức cải thiện riêng cho R-GCN: biến thể đồng thời bổ sung embedding cảm xúc ứng viên và đặc trưng khoảng cách/người nói. Năm seed chỉ đo độ nhạy với ngẫu nhiên hóa khi giữ cố định Fold 1; chúng không cho biết biến thiên giữa các fold, và báo cáo chưa có kiểm định ý nghĩa thống kê. Vì vậy, kết luận Task 2 chỉ áp dụng cho cấu hình Fold 1 và các tập test đã nêu. Các bước tiếp theo là phân tích riêng Fold 2 và Fold 3, thực hiện ablation để tách đóng góp của từng thành phần, rồi đánh giá độ ổn định trước khi khẳng định ưu thế tổng quát.
+
