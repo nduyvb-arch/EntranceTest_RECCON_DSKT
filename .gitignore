@@ -17,6 +17,7 @@ experiments/logs/*
 !experiments/logs/.gitkeep
 experiments/results/*
 !experiments/results/.gitkeep
+!experiments/results/**
 outputs/
 *.pt
 *.pth

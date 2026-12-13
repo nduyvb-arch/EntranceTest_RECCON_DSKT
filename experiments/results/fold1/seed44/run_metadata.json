@@ -1,0 +1,36 @@
+{
+  "seed": 44,
+  "fold": 1,
+  "model_name": "FacebookAI/roberta-base",
+  "epochs": 3,
+  "learning_rate": 2e-05,
+  "train_batch_size": 4,
+  "gradient_accumulation_steps": 2,
+  "max_pair_length": 512,
+  "max_context_tokens": 311,
+  "max_utterance_tokens": 96,
+  "max_train_examples": null,
+  "device": "cuda",
+  "torch_version": "2.11.0+cu130",
+  "cuda_device": "Tesla T4",
+  "graph_parameters_total": 150044258,
+  "graph_parameters_trainable": 150044258,
+  "split_sizes_after_filter": {
+    "train": 27915,
+    "validation": 1185,
+    "dailydialog_test": 7224,
+    "iemocap_test": 12385
+  },
+  "future_candidates_removed": {
+    "train": 0,
+    "validation": 0,
+    "dailydialog_test": 0,
+    "iemocap_test": 0
+  },
+  "malformed_or_unmatched_ids": {
+    "train": 0,
+    "validation": 0,
+    "dailydialog_test": 0,
+    "iemocap_test": 0
+  }
+}

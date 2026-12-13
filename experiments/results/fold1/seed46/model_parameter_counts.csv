@@ -1,0 +1,2 @@
+model,parameters_total,parameters_trainable
+RoBERTa + pair-RGCN,150044258,150044258
