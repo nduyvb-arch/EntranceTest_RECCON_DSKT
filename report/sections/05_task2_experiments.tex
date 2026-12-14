@@ -9,7 +9,8 @@ Kết quả được tổng hợp từ năm lần chạy Fold 1 với seed 42, 4
 \caption{Kết quả CEE trên Fold 1, trung bình $\pm$ độ lệch chuẩn mẫu qua năm seed.}
 \label{tab:task2-five-seeds}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llcccc}
+\begin{adjustbox}{max width=\linewidth}
+    \begin{tabular}{llcccc}
 \toprule
 Tập test & Mô hình & Accuracy & F1 dương & F1 âm & Macro-F1 \\
 \midrule
@@ -18,7 +19,8 @@ DailyDialog & RoBERTa + pair-RGCN & 0.835 $\pm$ 0.009 & 0.671 $\pm$ 0.012 & 0.89
 IEMOCAP & RoBERTa cặp & 0.903 $\pm$ 0.011 & 0.374 $\pm$ 0.017 & 0.947 $\pm$ 0.007 & 0.661 $\pm$ 0.008 \\
 IEMOCAP & RoBERTa + pair-RGCN & 0.915 $\pm$ 0.006 & 0.401 $\pm$ 0.022 & 0.954 $\pm$ 0.003 & 0.678 $\pm$ 0.012 \\
 \bottomrule
-\end{tabular}}%
+\end{tabular}
+    \end{adjustbox}}%
 \end{table}
 \FloatBarrier
 \subsection{Đánh giá kết quả}
@@ -30,6 +32,8 @@ F1 dương trung bình tăng từ 0.662 lên 0.671 trên DailyDialog và từ 0.
 Ở cả hai tập, pair-RGCN có precision lớp dương trung bình cao hơn nhưng recall thấp hơn baseline. Trên DailyDialog, precision tăng từ 0.648 lên 0.705 trong khi recall giảm từ 0.677 xuống 0.641. Trên IEMOCAP, precision tăng từ 0.443 lên 0.526 còn recall giảm nhẹ từ 0.334 xuống 0.325. Điều này cho thấy biến thể đồ thị có xu hướng dự đoán lớp nguyên nhân thận trọng hơn: giảm dự đoán dương sai nhưng bỏ sót thêm một phần các cặp nguyên nhân thật. F1 dương và Macro-F1 tổng hợp hai mặt này.
 
 Khi đánh giá ngoài miền trên IEMOCAP thì điểm số giảm rõ rệt. Macro-F1 trung bình giảm từ 0.769 trên DailyDialog xuống 0.661 trên IEMOCAP với baseline, và từ 0.780 xuống 0.678 với pair-RGCN. F1 dương tương ứng giảm từ 0.662 xuống 0.374 và từ 0.671 xuống 0.401. Trong khi đó, Accuracy trên IEMOCAP cao hơn, nhưng chỉ 8.7\% cặp của tập này là dương (1{,}080/12{,}385), so với 26.2\% ở DailyDialog (1{,}894/7{,}224). Tỉ lệ lớp âm lớn giúp Accuracy cao; do đó F1 dương và Macro-F1 phù hợp hơn để đánh giá khả năng tìm nguyên nhân khi chuyển miền.
+
+Kết quả IEMOCAP cần được diễn giải thêm theo độ phủ nhãn cảm xúc trong huấn luyện. Tập embedding của pair-RGCN có các mục \texttt{excited} và \texttt{frustrated}, nhưng mô hình chỉ được huấn luyện trên DailyDialog; do đó embedding của các nhãn chỉ có ở IEMOCAP không nhận được cập nhật từ dữ liệu huấn luyện. Điều này có thể hạn chế ích lợi của đặc trưng cảm xúc khi chuyển miền. Đồng thời, pair-RGCN có 150{,}044{,}258 tham số so với khoảng 125 triệu ở RoBERTa-base, tức nhiều hơn khoảng 25 triệu (xấp xỉ 20\%). Vì hai mô hình không được cân bằng về số tham số, chênh lệch kết quả không thể quy hoàn toàn cho cấu trúc đồ thị; quy mô mô hình là một yếu tố gây nhiễu cần được kiểm soát trong nghiên cứu tiếp theo.
 
 \subsection{Kết luận và giới hạn của thực nghiệm}
 Qua năm seed, RoBERTa + pair-RGCN có Macro-F1 trung bình cao hơn RoBERTa cặp khoảng 0.011 trên DailyDialog và 0.017 trên IEMOCAP, đồng thời đạt kết quả cao hơn ở 4/5 seed trên mỗi tập. Đây là bằng chứng thực nghiệm ban đầu ủng hộ biến thể đồ thị trong thiết lập hiện tại, nhưng chưa đủ để khẳng định ưu thế chắc chắn: chỉ có một fold, chênh lệch dao động giữa seed, và pair-RGCN còn dùng embedding cảm xúc ứng viên mà baseline không có. Do đó, chưa thể tách riêng phần cải thiện đến từ R-GCN, đặc trưng vị trí/người nói hay embedding cảm xúc; cần ablation để kiểm tra từng thành phần. Năm seed đo độ nhạy với ngẫu nhiên hóa trong Fold 1, không đo độ biến thiên giữa các fold. IEMOCAP chỉ được dùng làm đánh giá ngoài miền.

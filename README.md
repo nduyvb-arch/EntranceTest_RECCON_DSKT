@@ -6,7 +6,7 @@ Dự án khảo sát bộ dữ liệu RECCON và thực nghiệm bài toán **Ca
 
 ```text
 RECCON/             Repo và dữ liệu RECCON gốc, gồm các fold
-notebooks/          Notebook EDA, khảo sát fold và thực nghiệm
+notebooks/          Notebook EDA, thực nghiệm
 figures/eda/        Biểu đồ và bảng thống kê đã xuất
 experiments/        Kết quả, log và checkpoint thực nghiệm
 report/             Báo cáo LaTeX và PDF
@@ -40,7 +40,6 @@ jupyter lab
 
 - `notebooks/01_eda.ipynb`: khảo sát phân bố cảm xúc và dữ liệu DailyDialog.
 - `notebooks/03_cause_eda.ipynb`: thống kê bằng chứng, khoảng cách, span và loại nguyên nhân trên DailyDialog/IEMOCAP.
-- `notebooks/05_compare_folds.ipynb`: so sánh ba fold CEE DailyDialog về quy mô nhãn, mẫu dương/âm lặp lại và khác biệt nội dung. Mặc định khảo sát train với ngữ cảnh.
 - `notebooks/02_experiment.ipynb`, `notebooks/04_task2_kaggle_experiment.ipynb`: quy trình thực nghiệm và hướng dẫn chạy trên Kaggle.
 
 Các kết quả EDA xuất sẵn nằm trong `figures/eda/` và `figures/eda/cause_stats/`. Có thể chạy lại notebook tương ứng để tái tạo thống kê.
@@ -64,7 +63,3 @@ xelatex main.tex
 ```
 
 PDF đầu ra là `report/main.pdf`. Các tệp phụ trợ LaTeX được loại khỏi Git theo `.gitignore`.
-
-## Giới hạn hiện tại
-
-Ba fold cần được phân tích và báo cáo riêng trước khi có thể kết luận mức ổn định giữa fold. CSE được trình bày trong phần khảo sát nhưng chưa được triển khai thực nghiệm. Các script trong `scripts/` và một số thư mục trong `src/` hiện là khung dự án; quy trình thực nghiệm đang được thực hiện chủ yếu qua notebook.

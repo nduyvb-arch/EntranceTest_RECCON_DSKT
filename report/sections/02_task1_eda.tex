@@ -3,7 +3,7 @@
 \subsection{Dữ liệu và quy trình thực hiện}
 
 \paragraph{Phạm vi dữ liệu.}
-RECCON gồm 2 tập dữ liệu DailyDialog và IEMOCAP. EDA sử dụng ba tệp DailyDialog \texttt{dailydialog\_train.json}, \texttt{dailydialog\_valid.json} và \texttt{dailydialog\_test.json}. Đối với IEMOCAP, EDA sẽ được thực hiện trên tệp \texttt{iemocap\_test.json}.
+RECCON gồm 2 tập dữ liệu DailyDialog và IEMOCAP. EDA sử dụng ba tệp DailyDialog \texttt{dailydialog\_train.json}, \texttt{dailydialog\_valid.json} và \texttt{dailydialog\_test.json}. Đối với IEMOCAP, EDA được thực hiện trên tệp \texttt{iemocap\_test.json}.
 
 \paragraph{Cấu trúc dữ liệu.}
 Mỗi đoạn hội thoại có mã định danh và gồm các lượt thoại. Một lượt thoại có thể chứa thông tin người nói, nội dung, nhãn cảm xúc, lượt bằng chứng, đoạn nguyên nhân và loại nguyên nhân. Bảng~\ref{tab:fields} tóm tắt những trường được dùng trong phân tích.
@@ -12,6 +12,7 @@ Mỗi đoạn hội thoại có mã định danh và gồm các lượt thoại.
     \centering
     \caption{Các trường thông tin chính được khảo sát trong dữ liệu RECCON.}
     \label{tab:fields}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{ll}
         \toprule
         Trường & Ý nghĩa \\
@@ -25,7 +26,19 @@ Mỗi đoạn hội thoại có mã định danh và gồm các lượt thoại.
         \texttt{type} & Loại nguyên nhân \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
+
+\paragraph{Định nghĩa các loại nguyên nhân.}
+Trong chú giải RECCON, trường \texttt{type} mô tả quan hệ giữa nguyên nhân và cảm xúc đích. Năm loại được dùng trong báo cáo gồm:
+\begin{itemize}
+    \item \texttt{no-context}: nguyên nhân đến từ sự kiện hoặc hoàn cảnh bên ngoài hội thoại, không được nêu trực tiếp trong các lượt thoại trước đó.
+    \item \texttt{inter-personal}: cảm xúc đích được khơi gợi bởi phát ngôn hoặc hành động của người đối thoại.
+    \item \texttt{self-contagion}: cảm xúc đích bắt nguồn từ trạng thái hoặc phát ngôn trước đó của chính người nói.
+    \item \texttt{hybrid}: cảm xúc đích có sự kết hợp giữa nguyên nhân liên cá nhân và nguyên nhân từ chính người nói.
+    \item \texttt{latent}: nguyên nhân được xem là hàm ẩn hoặc không được biểu đạt tường minh; nhãn này có thể không gắn với một lượt evidence dạng số cụ thể.
+\end{itemize}
+Các loại này không nhất thiết loại trừ lẫn nhau: cùng một phát ngôn đích có thể mang nhiều nhãn \texttt{type}. Vì vậy, các thống kê theo loại đếm từng cặp phát ngôn đích--loại nguyên nhân hợp lệ, và tổng tỉ lệ giữa các loại có thể vượt 100\%.
 
 \paragraph{Quy trình.}
 Các tệp JSON được đọc và trải thành bảng lượt thoại (mỗi dòng là một lượt thoại)
@@ -40,18 +53,19 @@ Quy tắc ánh xạ và số lượng mẫu bị ảnh hưởng được trình 
 \paragraph{Kiểm tra và chuẩn hóa nhãn cảm xúc.}
 Khi thống kê nhãn trên ba phân hoạch của DailyDialog, ngoài bảy nhãn chính
 (\texttt{neutral}, \texttt{happiness}, \texttt{surprise}, \texttt{anger},
-\texttt{sadness}, \texttt{disgust}, \texttt{fear}), em phát hiện thêm sáu
+\texttt{sadness}, \texttt{disgust}, \texttt{fear}), còn phát hiện thêm sáu
 nhãn khác là \texttt{happy}, \texttt{happines}, \texttt{excited}, \texttt{sad},
 \texttt{surprised} và \texttt{angry}. Các nhãn này chỉ chiếm 15 lượt thoại
 (khoảng 0,14\% tổng số 11\,104 lượt), phần lớn là từ loại khác hoặc lỗi chính tả của
 nhãn chính. Nếu giữ nguyên, mô hình sẽ coi mỗi nhãn là một lớp riêng chỉ có từ
-một đến năm mẫu. Do đó em gộp các nhãn này về nhãn chính tương ứng theo
+một đến năm mẫu. Do đó báo cáo gộp các nhãn này về nhãn chính tương ứng theo
 Bảng~\ref{tab:label_fix}. Các nhãn lạ này tập trung ở các tập Train và Test.
 
 \begin{table}[htbp]
     \centering
     \caption{Các nhãn cảm xúc ngoài bảy nhãn chính và cách chuẩn hóa.}
     \label{tab:label_fix}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrl}
         \toprule
         Nhãn gốc & Số lượt thoại & Nhãn sau chuẩn hóa \\
@@ -64,10 +78,11 @@ Bảng~\ref{tab:label_fix}. Các nhãn lạ này tập trung ở các tập Trai
         \texttt{angry}     & 1 & \texttt{anger} \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 Riêng nhãn \texttt{excited} không phải lỗi chính tả mà là một nhãn khác
-về nghĩa. Ở đây, em gộp nhãn này vào nhãn \texttt{happiness} vì đây là 1 nhãn mang nghĩa tích cực và có sắc thái vui vẻ . Vì số lượng
+về nghĩa. Ở đây, em gộp nhãn này vào nhãn \texttt{happiness} vì đây là 1 nhãn mang nghĩa tích cực và có sắc thái vui vẻ. Vì số lượng
 rất nhỏ nên lựa chọn này không làm thay đổi đáng kể các thống kê dưới đây.
 \subsection{Kết quả EDA trên DailyDialog}
 \label{sec:dd_results}
@@ -78,6 +93,7 @@ Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo c�
     \centering
     \caption{Quy mô các phân hoạch DailyDialog.}
     \label{tab:size}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrr}
         \toprule
         Phân hoạch & Số hội thoại & Số lượt thoại \\
@@ -89,6 +105,7 @@ Bảng~\ref{tab:size} trình bày số hội thoại và lượt thoại theo c�
         Tổng & 1\,106 & 11\,104 \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 Tập valid chỉ có 493 lượt thoại, trong đó một số nhãn hiếm chỉ xuất hiện vài lần, nên chỉ cần thay đổi dự đoán của một vài mẫu cũng làm chỉ số của các lớp này thay đổi đáng kể.
@@ -100,6 +117,7 @@ Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân ho�
     \centering
     \caption{Phân bố nhãn cảm xúc theo phân hoạch DailyDialog (\%).}
     \label{tab:emotion_split}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrrrrrrr}
         \toprule
         Phân hoạch & neutral & happiness & surprise & anger & sadness & disgust & fear \\
@@ -109,6 +127,7 @@ Bảng~\ref{tab:emotion_split} dành cho phân bố nhãn theo từng phân ho�
         Test  & [54.3] & [28.1] & [4.2] & [6.2] & [4.8] & [1.3] & [1.0] \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 Bảng trên cho thấy phân bố nhãn mất cân bằng
 mạnh. Hai nhãn \texttt{neutral} và \texttt{happiness} chiếm 86,5\% số lượt thoại,
@@ -125,7 +144,7 @@ test. Các cảm xúc tiêu cực tăng rõ ở valid và test: \texttt{anger} t
 493 lượt, các nhãn hiếm như \texttt{disgust} và \texttt{fear} chỉ chiếm 1 tỉ lệ rất ít, nên tỉ lệ ở valid kém ổn định.
 
 \subsubsection{Độ phủ chú giải và nguyên nhân latent}
-Cả 5\,861 lượt không trung tính của DailyDialog đều có chú giải nguyên nhân. Trong đó, 403 tham chiếu evidence là ký hiệu \texttt{b}, thuộc 395 lượt đích (6.7\% trong số lượt có chú giải). Ký hiệu này đi kèm loại \texttt{latent}; 191 lượt chỉ có nguyên nhân latent mà không có evidence dạng số. Do đó, khi chỉ tính các tham chiếu dạng số, còn 5\,670 lượt đích với 9\,512 cặp đích--evidence hợp lệ. Vai trò của marker \texttt{b} và cách xử lý các trường hợp latent được phân tích chi tiết ở mục~\ref{sec:dataset_compare}.
+Cả 5\,861 lượt không trung tính của DailyDialog đều có chú giải nguyên nhân. Trong đó, 403 tham chiếu evidence là ký hiệu \texttt{b}, thuộc 395 lượt đích (6.7\% trong số lượt có chú giải). Ký hiệu này đi kèm loại \texttt{latent}; 191 lượt chỉ có nguyên nhân latent mà không có evidence dạng số. Do đó, khi chỉ tính các tham chiếu dạng số, còn 5\,670 lượt đích với 9\,512 cặp đích--evidence hợp lệ.
 
 \subsubsection{Loại nguyên nhân theo cảm xúc}
 Bảng~\ref{tab:dd_cause_emotion} thống kê các loại nguyên nhân theo nhãn cảm xúc DailyDialog sau khi chuẩn hóa sáu nhãn lạ về bảy nhãn chính. Đơn vị đếm là phát ngôn đích--loại nguyên nhân. Mẫu số trong từng cột là số phát ngôn đích của nhãn cảm xúc đó có ít nhất một loại hợp lệ. Một đích có thể mang nhiều loại nên các tỉ lệ không cộng thành 100\%.
@@ -136,6 +155,7 @@ Bảng~\ref{tab:dd_cause_emotion} thống kê các loại nguyên nhân theo nh�
     \setlength{\tabcolsep}{3pt}
     \caption{Số phát ngôn đích DailyDialog theo cảm xúc và loại nguyên nhân (tỉ lệ phần trăm trong ngoặc tính trong từng nhãn cảm xúc).}
     \label{tab:dd_cause_emotion}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrrrrrrr}
         \toprule
         Loại nguyên nhân & \texttt{happiness} & \texttt{surprise} & \texttt{anger} & \texttt{sadness} & \texttt{disgust} & \texttt{fear} & Tổng \\
@@ -149,6 +169,7 @@ Bảng~\ref{tab:dd_cause_emotion} thống kê các loại nguyên nhân theo nh�
         \texttt{latent} & 319 (7.3) & 16 (3.3) & 28 (6.2) & 12 (3.4) & 5 (3.6) & 15 (20.3) & 395 (6.7) \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 \texttt{no-context} là loại phổ biến nhất ở năm trong sáu nhãn, chiếm từ 55.2\% ở \texttt{happiness} đến 83.6\% ở \texttt{disgust}; riêng \texttt{surprise} nổi bật với \texttt{inter-personal} (77.3\%). \texttt{Fear} có tỉ lệ \texttt{latent} cao nhất (20.3\%), nhưng chỉ dựa trên 74 đích có loại; các ô của \texttt{surprise}, \texttt{disgust} và \texttt{fear} cũng có số mẫu nhỏ hơn nhiều so với \texttt{happiness}. 
@@ -181,6 +202,7 @@ lệ của từng nhãn và số lượt có chú giải nguyên nhân.
     \centering
     \caption{Phân bố nhãn cảm xúc trong IEMOCAP test (665 lượt thoại).}
     \label{tab:ie_emotion}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrrr}
         \toprule
         Nhãn & Số lượt & Tỉ lệ (\%) & Có chú giải nguyên nhân \\
@@ -195,6 +217,7 @@ lệ của từng nhãn và số lượt có chú giải nguyên nhân.
         Tổng                & 665 & 100.0 & 494 \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 \FloatBarrier
 Nhãn \texttt{excited} chiếm nhiều nhất với 197 lượt (29.6\%), tiếp theo là \texttt{neutral}
@@ -240,6 +263,7 @@ nhân. Tỉ lệ phần trăm (trong ngoặc) được tính trên số lượt 
     \caption{Số lượt đích có chú giải của IEMOCAP test theo cảm xúc và loại nguyên nhân (tỉ lệ \% trên số
     lượt đích có chú giải của từng cảm xúc).}
     \label{tab:ie_cause_emotion}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrrrrrr}
         \toprule
         Loại nguyên nhân & \texttt{excited} & \texttt{frustrated} & \texttt{sad} & \texttt{angry} & \texttt{happy} & Tổng \\
@@ -253,6 +277,7 @@ nhân. Tỉ lệ phần trăm (trong ngoặc) được tính trên số lượt 
         \texttt{latent}         & 26 (13.5)  & 15 (13.8) & 17 (24.3) & 10 (14.5) & 2 (3.8)   & 70 (14.2) \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 Loại \texttt{no-context} là loại phổ biến nhất ở bốn nhãn (\texttt{excited} 55.4\%, \texttt{sad}
@@ -277,6 +302,7 @@ Bảng~\ref{tab:dialogue_cause_summary} so sánh quy mô và các thống kê đ
     \small
     \caption{Quy mô và độ dài hội thoại/phát ngôn/span. Các độ dài ghi theo trung bình (trung vị); p90 là phân vị 90; max là giá trị lớn nhất.}
     \label{tab:dialogue_cause_summary}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{p{6.0cm}rr}
         \toprule
         Đặc điểm & DailyDialog & IEMOCAP (test) \\
@@ -287,6 +313,7 @@ Bảng~\ref{tab:dialogue_cause_summary} so sánh quy mô và các thống kê đ
         Số từ mỗi span, trung bình (trung vị); p90; max & 9.65 (8); 17; 133 & 10.94 (8); 21; 38 \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 \subsubsection{Số evidence trên mỗi đích và khoảng cách tới nguyên nhân}
@@ -299,6 +326,7 @@ Khoảng cách trong Bảng~\ref{tab:evidence_distance_buckets} là giá trị t
     \small
     \caption{Khoảng cách lượt giữa đích và evidence (số cặp; tỉ lệ trong các cặp evidence dạng số).}
     \label{tab:evidence_distance_buckets}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrrrrr}
         \toprule
         Tập & Tổng cặp & 0 & 1 & 2 & $\geq 3$ \\
@@ -307,6 +335,7 @@ Khoảng cách trong Bảng~\ref{tab:evidence_distance_buckets} là giá trị t
         IEMOCAP test & 1\,080 & 249 (23.1\%) & 184 (17.0\%) & 125 (11.6\%) & 522 (48.3\%) \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 Ở DailyDialog, 67.9\% cặp evidence nằm cùng lượt hoặc cách một lượt, trong khi tỉ lệ này ở IEMOCAP test là 40.1\%. Gần một nửa cặp evidence IEMOCAP (48.3\%) cách đích ít nhất ba lượt, so với 19.0\% ở DailyDialog. Điều này cho thấy mô hình đánh giá trên IEMOCAP cần khai thác ngữ cảnh xa hơn.
@@ -319,6 +348,7 @@ Bảng~\ref{tab:cause_types} đếm số lượng phát ngôn đích theo từng
     \small
     \caption{Phân bố loại nguyên nhân tổng thể (số đích được gán loại; tỉ lệ trên các đích có ít nhất một loại hợp lệ).}
     \label{tab:cause_types}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{lrr}
         \toprule
         Loại nguyên nhân & DailyDialog ($n=5\,861$) & IEMOCAP test ($n=494$) \\
@@ -330,6 +360,7 @@ Bảng~\ref{tab:cause_types} đếm số lượng phát ngôn đích theo từng
         \texttt{latent} & 395 (6.7\%) & 70 (14.2\%) \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
 
 \texttt{no-context} là loại phổ biến nhất ở cả hai tập. DailyDialog có tỉ lệ \texttt{inter-personal} cao hơn (41.9\% so với 26.3\%), còn IEMOCAP test có tỉ lệ \texttt{self-contagion}, \texttt{hybrid} và \texttt{latent} cao hơn.
@@ -386,6 +417,7 @@ Bảng~\ref{tab:issues} liệt kê các vấn đề của dữ liệu, bằng ch
     \small
     \caption{Ảnh hưởng của các đặc điểm dữ liệu đến Task 2.}
     \label{tab:issues}
+    \begin{adjustbox}{max width=\linewidth}
     \begin{tabular}{p{3.0cm}p{5.3cm}p{5.5cm}}
         \toprule
         Vấn đề & Bằng chứng từ EDA & Ảnh hưởng \\
@@ -423,4 +455,5 @@ Bảng~\ref{tab:issues} liệt kê các vấn đề của dữ liệu, bằng ch
         Các lượt thiếu chú giải làm giảm độ phủ giám sát; hai cặp DailyDialog không thuộc ngữ cảnh lịch sử của đích nên không phù hợp với thiết lập CEE chỉ xét ứng viên đến lượt đích, dù lượt sau vẫn có thể cung cấp thông tin giải thích khi phân tích hội thoại theo nghĩa rộng  \\
         \bottomrule
     \end{tabular}
+    \end{adjustbox}
 \end{table}
