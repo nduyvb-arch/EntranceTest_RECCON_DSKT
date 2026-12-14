@@ -46,7 +46,7 @@ Các kết quả EDA xuất sẵn nằm trong `figures/eda/` và `figures/eda/ca
 
 ## Dữ liệu và fold
 
-Các tệp CEE nằm trong `RECCON/data/subtask2/fold1`, `fold2`, `fold3`. Fold không được gộp mặc định: trước khi so sánh hoặc huấn luyện cần dùng notebook so sánh fold để kiểm tra quy mô và giao nhau của ví dụ. Kết quả hiện được báo cáo là thực nghiệm trên **Fold 1** với seed 42–46; các seed đo độ nhạy với khởi tạo/trật tự ngẫu nhiên trong Fold 1, không đại diện cho biến thiên giữa các fold.
+Các tệp CEE nằm trong `RECCON/data/subtask2/fold1`, `fold2`, `fold3`. Kết quả hiện được báo cáo là thực nghiệm trên **Fold 1** với seed 42–46; các seed đo độ nhạy với khởi tạo/trật tự ngẫu nhiên trong Fold 1, không đại diện cho biến thiên giữa các fold.
 
 DailyDialog được dùng cho huấn luyện, chọn checkpoint và đánh giá trong miền. IEMOCAP test được dùng làm đánh giá ngoài miền, không dùng chọn checkpoint. Trong CEE, mỗi ví dụ là cặp ứng viên–đích với nhãn nhị phân; thiết lập hiện tại chỉ xét ứng viên ở lượt trước hoặc cùng lượt đích.
 
