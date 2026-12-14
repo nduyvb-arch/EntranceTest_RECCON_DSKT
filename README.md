@@ -8,7 +8,7 @@ Dự án khảo sát bộ dữ liệu RECCON và thực nghiệm bài toán **Ca
 RECCON/             Repo và dữ liệu RECCON gốc, gồm các fold
 notebooks/          Notebook EDA, thực nghiệm
 figures/eda/        Biểu đồ và bảng thống kê đã xuất
-experiments/        Kết quả, log và checkpoint thực nghiệm
+experiments/        Kết quả thực nghiệm
 report/             Báo cáo LaTeX và PDF
 configs/            Cấu hình thí nghiệm
 src/, scripts/      Khung mã nguồn và lệnh chạy
