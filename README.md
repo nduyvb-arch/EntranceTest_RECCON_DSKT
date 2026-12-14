@@ -11,7 +11,6 @@ figures/eda/        Biểu đồ và bảng thống kê đã xuất
 experiments/        Kết quả thực nghiệm
 report/             Báo cáo LaTeX và PDF
 configs/            Cấu hình thí nghiệm
-src/, scripts/      Khung mã nguồn và lệnh chạy
 ```
 
 ## Môi trường
@@ -39,8 +38,9 @@ jupyter lab
 ```
 
 - `notebooks/01_eda.ipynb`: khảo sát phân bố cảm xúc và dữ liệu DailyDialog.
+- `notebooks/iemocap_survey`: khảo sát phân bố cảm xúc và dữ liệu IEMOCAP.
 - `notebooks/03_cause_eda.ipynb`: thống kê bằng chứng, khoảng cách, span và loại nguyên nhân trên DailyDialog/IEMOCAP.
-- `notebooks/02_experiment.ipynb`, `notebooks/04_task2_kaggle_experiment.ipynb`: quy trình thực nghiệm và hướng dẫn chạy trên Kaggle.
+- `notebooks/04_task2_kaggle_experiment.ipynb`: quy trình thực nghiệm và hướng dẫn chạy trên Kaggle.
 
 Các kết quả EDA xuất sẵn nằm trong `figures/eda/` và `figures/eda/cause_stats/`. Có thể chạy lại notebook tương ứng để tái tạo thống kê.
 
